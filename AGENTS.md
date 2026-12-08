@@ -73,12 +73,18 @@ internal/api       REST + SSE + /files (thin layer, actor=user)
 internal/mcpserver MCP tools (thin layer, actor=agent), endpoint /mcp/b/{slug}, stateless
 internal/export    .nabakan/ markdown snapshot + zip
 web/               Svelte app
+claude-plugin/     Claude Code plugin with skills (plan, work, address-review, export);
+                   listed by .claude-plugin/marketplace.json at the repo root
 ```
 
 - REST and MCP are thin adapters over `service`, and the actor (`user` / `agent`) is
   always passed explicitly.
 - Workflow violations surface as clear errors (MCP: `isError` tool results that explain
   what the agent should do instead).
+- The skills in `claude-plugin/skills/` describe the workflow in terms of the MCP tools: when a
+  tool or rule changes, update them and the server `instructions` together. Bump
+  `claude-plugin/.claude-plugin/plugin.json` `version` when a skill changes, and check with
+  `claude plugin validate .`.
 - MCP tools answer in compact plain text with every id the agent needs next (card refs,
   checklist item ids, thread ids). Every tool checks that the card belongs to the board in
   the URL. The server `instructions` in `internal/mcpserver/server.go` teach the agent the

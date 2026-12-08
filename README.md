@@ -11,10 +11,13 @@ review the results the way you review a pull request.
   moved to todo. Only you accept finished work.
 - **GitHub-style review:** Comment, Request changes or Accept. Every comment is a thread the agent
   answers; only you resolve threads, and Accept waits until all are resolved.
+- **Questions on any card:** the agent asks about a card it proposed, you answer in a thread on
+  the board, and you can ask the agent the same way.
 - **"Waiting for you":** when the agent asks something in the terminal, its card lights up and
   you get a notification.
 - **Images everywhere:** paste screenshots and mocks into cards and reviews; the agent sees them.
-- **Sprints, live updates, a snapshot in your repository** (`.nabakan/`).
+- **Sprints, live updates, keyboard navigation (press `?`), a snapshot in your repository**
+  (`.nabakan/`), and Claude Code skills for the whole workflow.
 
 One Go binary with the web UI built in, SQLite for storage. No accounts or authentication:
 **run it on a private network** (home LAN, VPN, Tailscale).
@@ -77,9 +80,31 @@ Try: *"Look at the nabakan board and propose cards for what we discussed."*
 The agent gets tools to read the board (`board_overview`, `list_cards`, `get_card`,
 `next_card`), to work (`create_card`, `start_card`, `checklist_add`, `checklist_update`,
 `attach_image`, `submit_for_review`, …), to answer reviews (`take_back_for_changes`,
-`reply_to_thread`), to flag that it waits for you (`request_attention`) and to export the board
+`reply_to_thread`), to ask you about a card (`ask_question`), to flag that it waits for you (`request_attention`) and to export the board
 (`export_board`). Rules it may not break (approving its own work, resolving your comments) come
 back as errors that tell it what to do instead.
+
+### Skills for the agent
+
+The repository is also a Claude Code plugin marketplace. Its `nabakan` plugin adds skills that
+walk the agent through the board's workflow:
+
+```
+/plugin install nabakan --marketplace TomekPetrykowski/nabakan
+```
+
+(On older Claude Code: `/plugin marketplace add TomekPetrykowski/nabakan`, then
+`/plugin install nabakan@nabakan`.)
+
+| Skill | What it does |
+|---|---|
+| `/nabakan:plan` | turns a goal into backlog cards with descriptions and checklists, asking questions on cards where a decision is yours |
+| `/nabakan:work` | takes the next approved card (or the one you name), keeps its checklist current and submits it for review |
+| `/nabakan:address-review` | takes a reviewed card back, fixes each comment, replies in the threads and submits again |
+| `/nabakan:export` | writes the `.nabakan/` snapshot into the repository |
+
+The agent also picks them up on its own when your request matches. The skills use the board's
+MCP tools, so connect the board first (above).
 
 ### Flag cards automatically with hooks
 

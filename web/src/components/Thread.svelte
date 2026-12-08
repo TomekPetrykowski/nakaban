@@ -88,7 +88,7 @@
 <style>
   .thread {
     border: var(--border) solid var(--line);
-    border-inline-start: 3px solid var(--changes);
+    border-inline-start: 3px solid var(--status-accepting);
     border-radius: var(--radius-control);
     background: var(--surface);
     overflow: hidden;
@@ -98,7 +98,7 @@
     }
 
     &.waits-for-you {
-      border-inline-start-color: var(--you);
+      border-inline-start-color: var(--line-strong);
     }
 
     &.resolved {

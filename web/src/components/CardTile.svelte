@@ -109,8 +109,6 @@
     padding: 0.6rem 0.7rem 0.65rem;
     background: var(--surface);
     border: var(--border) solid var(--line);
-    /* The stripe repeats the column's colour, so a card keeps its state when dragged. */
-    border-inline-start: 4px solid var(--status, var(--line));
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
     text-decoration: none;
@@ -139,14 +137,27 @@
     }
   }
 
+  /* The open card is filled and outlined in ink; the keyboard focus ring stays separate. */
   .selected {
-    border-color: var(--focus);
-    border-inline-start-color: var(--status, var(--focus));
-    box-shadow: var(--shadow-card), 0 0 0 1px var(--focus);
+    background: var(--surface-3);
+    border-color: var(--ink-3);
 
     &:hover {
-      border-color: var(--focus);
-      border-inline-start-color: var(--status, var(--focus));
+      border-color: var(--ink-2);
+    }
+  }
+
+  .tile:focus-visible {
+    outline-offset: 3px;
+  }
+
+  .tile .card-key {
+    color: var(--status);
+    font-weight: var(--weight-strong);
+
+    &::before {
+      content: '#';
+      opacity: 0.55;
     }
   }
 
@@ -247,7 +258,7 @@
   .fill {
     display: block;
     block-size: 100%;
-    background: var(--agent);
+    background: var(--status);
     border-radius: 2px;
   }
 

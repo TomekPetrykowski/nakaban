@@ -125,19 +125,16 @@
 </section>
 
 <style>
-  /* Columns are lanes split by lines; the state shows as a dot next to the name. */
+  /* Columns are framed panels with the title set into the top edge. */
   .column {
     --status: var(--status-backlog);
     display: flex;
     flex-direction: column;
     min-block-size: 0;
-    border-inline-end: var(--border) solid var(--divider);
+    border: var(--border) solid var(--line);
+    border-radius: var(--radius-overlay);
     scroll-snap-align: start;
     transition: background 120ms;
-
-    &:last-child {
-      border-inline-end: 0;
-    }
 
     &.over {
       background: color-mix(in oklab, var(--status) 8%, transparent);
@@ -163,32 +160,41 @@
   header {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    min-block-size: 2.6rem;
-    padding: 0.3rem 0.5rem 0.2rem 0.75rem;
-  }
+    block-size: 1.6rem;
+    margin-block: -0.85rem 0.2rem;
+    padding-inline: 0.55rem 0.4rem;
 
-  h2 {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: var(--step--1);
-    font-weight: var(--weight-strong);
-    color: var(--ink);
-    text-transform: lowercase;
+    .btn {
+      block-size: 1.6rem;
+      min-block-size: 0;
+    }
 
-    &::before {
-      content: '';
-      inline-size: 0.6rem;
-      block-size: 0.6rem;
-      border-radius: 50%;
-      background: var(--status);
+    /* Cut the frame line behind the title, the count and the add button. */
+    > :not(.spacer) {
+      background: var(--paper);
     }
   }
 
+  h2 {
+    padding-inline: 0.4rem 0.35rem;
+    font-size: var(--step--1);
+    font-weight: var(--weight-strong);
+    color: var(--status);
+    text-transform: lowercase;
+  }
+
   .count {
+    padding-inline-end: 0.4rem;
     font-size: var(--step--2);
     color: var(--ink-3);
+
+    &::before {
+      content: '[';
+    }
+
+    &::after {
+      content: ']';
+    }
   }
 
   .list {
@@ -196,7 +202,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
-    padding: 0.15rem 0.6rem 0.75rem;
+    padding: 0.35rem 0.6rem 0.75rem;
     overflow-y: auto;
     min-block-size: 6rem;
   }

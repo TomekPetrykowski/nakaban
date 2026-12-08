@@ -231,7 +231,7 @@
     gap: var(--space-2);
     padding: var(--space-3) var(--space-5) var(--space-4);
     background: var(--panel);
-    border-block-end: var(--border) solid var(--divider);
+    border-block-end: var(--border) dashed var(--line);
 
     @media (width < 40rem) {
       padding-inline: var(--space-4);
@@ -287,6 +287,15 @@
     gap: var(--space-2);
   }
 
+  header .card-key {
+    color: var(--agent);
+
+    &::before {
+      content: '#';
+      opacity: 0.55;
+    }
+  }
+
   .status select {
     inline-size: auto;
     padding: 0.25rem 1.8rem 0.25rem 0.6rem;
@@ -297,9 +306,9 @@
   }
 
   .status[data-status='accepting'] select {
-    background: var(--you);
-    color: var(--you-ink);
-    border-color: var(--you);
+    background: var(--you-soft);
+    color: var(--you-strong);
+    border-color: transparent;
   }
 
   .status[data-status='in-progress'] select {

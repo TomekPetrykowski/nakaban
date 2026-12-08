@@ -1,10 +1,10 @@
 /*
   Palette: Catppuccin (https://catppuccin.com/palette): Latte for the light theme (with darker
-  text for contrast), Macchiato for the dark one.
+  text for contrast), Mocha for the dark one.
 
   - paper: under the board; surface: cards; chrome: top bar; panel: the open card
   - ink: text, three steps; line: borders
-  - status-*: one colour per column, used for the column dot and the card's left stripe
+  - status-*: one colour per column, used for the column title and the card's id
   - agent: mauve, marks everything the agent did
   - you: yellow, marks everything that needs the human (the one loud colour in the UI)
   - changes: red, review feedback that still has to be addressed
@@ -13,51 +13,51 @@
 :root {
   color-scheme: light dark;
 
-  --paper: light-dark(#eff1f5, #24273a);
-  --surface: light-dark(#ffffff, #363a4f);
-  --surface-2: light-dark(#f6f7f9, #2e3248);
-  --surface-3: light-dark(#e3e6ed, #494d64);
-  --chrome: light-dark(#e6e9ef, #1e2030);
-  --panel: light-dark(#ffffff, #1e2030);
-  /* Boxes inside the open card (threads, review, inputs). */
-  --panel-surface: light-dark(#ffffff, #24273a);
-  --line: light-dark(#ccd0da, #494d64);
-  --line-strong: light-dark(#9ca0b0, #6e738d);
-  /* Lines between the big areas: columns, top bar, panel. */
-  --divider: light-dark(#ccd0da, #363a4f);
+  --paper: light-dark(#eff1f5, #1e1e2e);
+  --surface: light-dark(#ffffff, #181825);
+  --surface-2: light-dark(#e6e9ef, #232334);
+  --surface-3: light-dark(#dce0e8, #313244);
+  --chrome: light-dark(#e6e9ef, #11111b);
+  --panel: light-dark(#ffffff, #181825);
+  /* Boxes inside the open card (threads, inputs). */
+  --panel-surface: light-dark(#f6f7f9, #1e1e2e);
+  --line: light-dark(#bcc0cc, #45475a);
+  --line-strong: light-dark(#8c8fa1, #6c7086);
+  /* Lines between the big areas: top bar, panel. */
+  --divider: light-dark(#ccd0da, #313244);
 
-  --ink: light-dark(#303347, #cad3f5);
-  --ink-2: light-dark(#4c4f69, #b8c0e0);
-  --ink-3: light-dark(#6c6f85, #939ab7);
+  --ink: light-dark(#303347, #cdd6f4);
+  --ink-2: light-dark(#4c4f69, #bac2de);
+  --ink-3: light-dark(#6c6f85, #9399b2);
 
-  --status-backlog: light-dark(#8c8fa1, #8087a2);
-  --status-todo: light-dark(#1e66f5, #8aadf4);
-  --status-in-progress: light-dark(#8839ef, #c6a0f6);
-  --status-accepting: light-dark(#df8e1d, #eed49f);
-  --status-finished: light-dark(#40a02b, #a6da95);
+  --status-backlog: light-dark(#7c7f93, #9399b2);
+  --status-todo: light-dark(#1e66f5, #89b4fa);
+  --status-in-progress: light-dark(#8839ef, #cba6f7);
+  --status-accepting: light-dark(#c48a2c, #f9e2af);
+  --status-finished: light-dark(#40a02b, #a6e3a1);
 
-  --agent: light-dark(#8839ef, #c6a0f6);
+  --agent: light-dark(#8839ef, #cba6f7);
   --agent-soft: color-mix(in oklab, var(--agent) 14%, var(--surface));
 
-  --you: light-dark(#df8e1d, #eed49f);
+  --you: light-dark(#df8e1d, #f9e2af);
   /* Yellow text needs more weight on light backgrounds. */
-  --you-strong: light-dark(#b5700f, #eed49f);
+  --you-strong: light-dark(#a8650c, #f9e2af);
   --you-soft: color-mix(in oklab, var(--you) 16%, var(--surface));
   /* Text on a --you background. */
-  --you-ink: light-dark(#2a2214, #24273a);
+  --you-ink: light-dark(#2a2214, #1e1e2e);
 
-  --changes: light-dark(#d20f39, #ed8796);
+  --changes: light-dark(#d20f39, #f38ba8);
   --changes-soft: color-mix(in oklab, var(--changes) 13%, var(--surface));
 
-  --done: light-dark(#40a02b, #a6da95);
+  --done: light-dark(#40a02b, #a6e3a1);
   --done-soft: color-mix(in oklab, var(--done) 14%, var(--surface));
 
   /* The logo: three equal bars. */
-  --logo-1: light-dark(#1e66f5, #8aadf4);
-  --logo-2: light-dark(#df8e1d, #eed49f);
-  --logo-3: light-dark(#40a02b, #a6da95);
+  --logo-1: light-dark(#1e66f5, #89b4fa);
+  --logo-2: light-dark(#df8e1d, #f9e2af);
+  --logo-3: light-dark(#40a02b, #a6e3a1);
 
-  --focus: light-dark(#1e66f5, #8aadf4);
+  --focus: light-dark(#1e66f5, #89b4fa);
 
   /* Box borders (cards, controls, panels) and the lines between areas. */
   --border: 2px;
@@ -85,14 +85,14 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  /* Radii follow hierarchy: small chips are round, cards are crisp, overlays are soft. */
-  --radius-card: 7px;
-  --radius-control: 7px;
-  --radius-overlay: 10px;
-  --radius-pill: 999px;
+  /* Crisp, almost square corners: a quiet nod to the terminal. */
+  --radius-card: 3px;
+  --radius-control: 3px;
+  --radius-overlay: 5px;
+  --radius-pill: 3px;
 
   /* One elevation for everything that sits on the board, one for things floating above it. */
-  --shadow-card: 0 2px 0 var(--chrome);
+  --shadow-card: none;
   --shadow-overlay: 0 16px 40px -12px light-dark(oklch(30% 0.04 270 / 0.28), oklch(0% 0 0 / 0.6));
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);

@@ -167,10 +167,12 @@ make docker              # docker build -t nabakan .
 - Visual rules: boxes (cards, controls, panels) use `border: var(--border) solid …` plus the
   single `--shadow-card`; weights come from `--weight-regular|medium|strong`, never raw numbers.
   Colours come only from the tokens in `styles/tokens.css`: Catppuccin Latte (light, darker
-  text) and Macchiato (dark). Each state has a `--status-*` colour, shown as the column's dot
-  and the card's left stripe. Columns are lanes split by `--divider` lines, without a fill.
-  "Needs you" is yellow, the agent is mauve, focus and selection are blue. The base size is
-  17px (`html { font-size: 106.25% }`); size everything in rem.
+  text) and Mocha (dark). Columns are framed panels with the lowercase title set into the top
+  edge and the count as `[n]`; each state has a `--status-*` colour for the column title and
+  the card id (`#HL-3`). Corners are almost square (3px). "Needs you" is yellow, the agent is
+  mauve. The open card is a grey fill, the keyboard focus is a blue ring: never the same
+  mark. Review threads: open is yellow, "the agent replied" grey, resolved green; the review
+  box has no tint. The base size is 17px (`html { font-size: 106.25% }`); size in rem.
 - Wide content must never widen its container: grids that hold markdown or code use
   `grid-template-columns: minmax(0, 1fr)`, and markdown code blocks have `contain: inline-size`.
 - Keyboard: arrows move between cards (`lib/keys.js`), Enter opens, Esc closes the panel,
@@ -209,12 +211,12 @@ make docker              # docker build -t nabakan .
   settings). Why: a new name before the public release.
 - 2026-12-08: Released on GitHub with CI and a published Docker image (GHCR). Why: anyone should
   be able to pull the image and run it locally.
-- 2026-12-08: Look "V1": JetBrains Mono everywhere, Catppuccin Macchiato (dark) and Latte (light)
-  with higher contrast, 2px borders, a 17px base size, columns as lanes with a status dot, a
-  status stripe on cards, no highlighted accepting counter, and a logo of three equal bars (blue,
-  yellow, green). Why: at 100% zoom the UI felt small, thin and low-contrast, and the user wants
-  a slightly "hacker" character without a TUI, usable as an everyday kanban, not only a review
-  queue.
+- 2026-12-09: Look "V2": JetBrains Mono everywhere, Catppuccin Mocha (dark) and Latte (light)
+  with higher contrast, 2px borders, a 17px base size, framed columns with the title in the
+  frame, coloured `#` card ids, no highlighted accepting counter, a calm accepting status (no
+  loud fill), and a logo of three equal bars (blue, yellow, green). Why: at 100% zoom the UI
+  felt small, thin and low-contrast; the user wants a slightly "hacker" character without a
+  TUI, usable as an everyday kanban, not only a review queue.
 - 2026-12-08: Questions outside the review: the agent asks on any card (backlog included) and
   the user answers there, or the user asks the agent. Why: the agent raised questions on backlog
   cards and the user had no way to answer them on the board.

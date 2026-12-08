@@ -45,6 +45,7 @@
   ondragstart={dragStart}
   ondragend={dragEnd}
   data-card={card.id}
+  style:--status="var(--status-{card.status})"
   aria-current={selected ? 'true' : undefined}
 >
   {#if card.attention}
@@ -108,6 +109,8 @@
     padding: 0.6rem 0.7rem 0.65rem;
     background: var(--surface);
     border: var(--border) solid var(--line);
+    /* The stripe repeats the column's colour, so a card keeps its state when dragged. */
+    border-inline-start: 4px solid var(--status, var(--line));
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
     text-decoration: none;
@@ -137,11 +140,13 @@
   }
 
   .selected {
-    border-color: var(--agent);
-    box-shadow: var(--shadow-card), 0 0 0 var(--border) var(--agent);
+    border-color: var(--focus);
+    border-inline-start-color: var(--status, var(--focus));
+    box-shadow: var(--shadow-card), 0 0 0 1px var(--focus);
 
     &:hover {
-      border-color: var(--agent);
+      border-color: var(--focus);
+      border-inline-start-color: var(--status, var(--focus));
     }
   }
 

@@ -196,8 +196,7 @@
     min-block-size: 0;
     display: grid;
     grid-template-columns: repeat(var(--count), minmax(15rem, 1fr));
-    gap: var(--space-3);
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-4) var(--space-4);
     overflow-x: auto;
     scroll-snap-type: x proximity;
     scroll-padding-inline: var(--space-5);

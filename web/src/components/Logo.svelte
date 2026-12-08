@@ -1,18 +1,20 @@
-<!-- Five bars, one per column; the fourth (accepting) is the one that waits for you. -->
-<svg class="logo" viewBox="0 0 22 16" width="22" height="16" aria-hidden="true">
-  <rect x="0" y="4" width="3" height="12" rx="1" />
-  <rect x="4.75" y="7" width="3" height="9" rx="1" />
-  <rect x="9.5" y="1" width="3" height="15" rx="1" />
-  <rect class="you" x="14.25" y="5" width="3" height="11" rx="1" />
-  <rect x="19" y="10" width="3" height="6" rx="1" />
+<!-- Three equal bars: blue, yellow, green. -->
+<svg class="logo" viewBox="0 0 20 18" width="20" height="18" aria-hidden="true">
+  <rect class="b1" x="0" y="0" width="5" height="18" rx="1.5" />
+  <rect class="b2" x="7.5" y="0" width="5" height="18" rx="1.5" />
+  <rect class="b3" x="15" y="0" width="5" height="18" rx="1.5" />
 </svg>
 
 <style>
-  .logo {
-    fill: var(--ink-3);
+  .b1 {
+    fill: var(--logo-1);
   }
 
-  .you {
-    fill: var(--you);
+  .b2 {
+    fill: var(--logo-2);
+  }
+
+  .b3 {
+    fill: var(--logo-3);
   }
 </style>

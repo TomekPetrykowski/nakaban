@@ -220,7 +220,7 @@ Obrazki w eksporcie są linkami absolutnymi (`NABAKAN_PUBLIC_URL/files/…`). Op
 ## 4. Frontend (Svelte 5 + Vite)
 
 - SPA, własny router na hashu (~30 linii). Trasy: `#/`, `#/b/{slug}`, `#/b/{slug}/c/{id}`. Otwarta karta to panel w **podzielonym ekranie** obok tablicy; link do niej da się skopiować. Poniżej 60rem panel zakrywa tablicę.
-- Czcionka **IBM Plex Sans** (400/500/600) hostowana lokalnie przez `@fontsource`, bez zewnętrznych CDN.
+- Czcionka **JetBrains Mono** (zmienna, licencja OFL) hostowana lokalnie z `web/src/assets/fonts/`, bez zewnętrznych CDN. Kolory: Catppuccin Latte (jasny) i Macchiato (ciemny).
 - Menu (preferencje, powiadomienia, sprinty) to `<dialog>` z przezroczystym tłem: klik obok tylko je zamyka i nie trafia w kartę pod spodem.
 - Stan: runes (`$state`) w modułach `.svelte.js` (`boards`, `board`, `notifications`), zasilany REST, a potem patchowany eventami SSE (`EventSource`, auto-reconnect, wskaźnik połączenia).
 - Markdown: `marked` + `DOMPurify`. Edytor to `<textarea>` z zakładkami Write/Preview (jak na GitHubie), wklejanie i przeciąganie obrazków robi upload i wstawia `![](...)`.

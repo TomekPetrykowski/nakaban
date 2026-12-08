@@ -125,50 +125,65 @@
 </section>
 
 <style>
+  /* Columns are lanes split by lines; the state shows as a dot next to the name. */
   .column {
-    --tint: var(--col-backlog);
+    --status: var(--status-backlog);
     display: flex;
     flex-direction: column;
     min-block-size: 0;
-    border-radius: 8px;
-    background: var(--tint);
+    border-inline-end: var(--border) solid var(--divider);
     scroll-snap-align: start;
-    transition: background 120ms, box-shadow 120ms;
+    transition: background 120ms;
+
+    &:last-child {
+      border-inline-end: 0;
+    }
 
     &.over {
-      box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--agent) 45%, transparent);
+      background: color-mix(in oklab, var(--status) 8%, transparent);
     }
   }
 
   [data-status='todo'] {
-    --tint: var(--col-todo);
+    --status: var(--status-todo);
   }
 
   [data-status='in-progress'] {
-    --tint: var(--col-in-progress);
+    --status: var(--status-in-progress);
   }
 
   [data-status='accepting'] {
-    --tint: var(--col-accepting);
+    --status: var(--status-accepting);
   }
 
   [data-status='finished'] {
-    --tint: var(--col-finished);
+    --status: var(--status-finished);
   }
 
   header {
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    min-block-size: 2.5rem;
-    padding: 0.3rem 0.4rem 0.2rem 0.8rem;
+    min-block-size: 2.6rem;
+    padding: 0.3rem 0.5rem 0.2rem 0.75rem;
   }
 
   h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     font-size: var(--step--1);
-    font-weight: var(--weight-medium);
-    color: var(--ink-2);
-    letter-spacing: 0.005em;
+    font-weight: var(--weight-strong);
+    color: var(--ink);
+    text-transform: lowercase;
+
+    &::before {
+      content: '';
+      inline-size: 0.6rem;
+      block-size: 0.6rem;
+      border-radius: 50%;
+      background: var(--status);
+    }
   }
 
   .count {
@@ -176,22 +191,12 @@
     color: var(--ink-3);
   }
 
-  [data-status='accepting'] .count {
-    min-inline-size: 1.2rem;
-    padding: 0 0.35rem;
-    text-align: center;
-    border-radius: var(--radius-pill);
-    background: var(--you);
-    color: var(--you-ink);
-    font-weight: var(--weight-medium);
-  }
-
   .list {
     flex: 1;
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
-    padding: 0.15rem 0.5rem 0.75rem;
+    padding: 0.15rem 0.6rem 0.75rem;
     overflow-y: auto;
     min-block-size: 6rem;
   }
@@ -200,7 +205,7 @@
     block-size: 2px;
     margin-block: -0.15rem;
     border-radius: 1px;
-    background: var(--agent);
+    background: var(--status);
   }
 
   .empty {

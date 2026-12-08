@@ -31,8 +31,8 @@
     gap: var(--space-3);
     padding: var(--space-3) var(--space-5);
     min-block-size: 3.5rem;
-    border-block-end: 1px solid var(--line);
-    background: var(--surface);
+    border-block-end: var(--border) solid var(--divider);
+    background: var(--chrome);
 
     @media (width < 40rem) {
       padding-inline: var(--space-3);
@@ -46,7 +46,7 @@
     gap: 0.55rem;
     font-weight: var(--weight-strong);
     font-size: var(--step-1);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.03em;
     text-decoration: none;
   }
 

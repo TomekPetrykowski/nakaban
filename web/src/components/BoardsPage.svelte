@@ -240,24 +240,24 @@
 
   .seg {
     border-radius: 2px;
-    background: var(--line-strong);
+    background: var(--status-backlog);
     min-inline-size: 0.5rem;
   }
 
   [data-status='todo'].seg {
-    background: var(--ink-3);
+    background: var(--status-todo);
   }
 
   [data-status='in-progress'].seg {
-    background: var(--agent);
+    background: var(--status-in-progress);
   }
 
   [data-status='accepting'].seg {
-    background: var(--you);
+    background: var(--status-accepting);
   }
 
   [data-status='finished'].seg {
-    background: var(--done);
+    background: var(--status-finished);
   }
 
   .legend {

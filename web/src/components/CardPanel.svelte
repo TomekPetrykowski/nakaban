@@ -211,8 +211,10 @@
     flex-direction: column;
     min-block-size: 0;
     min-inline-size: 0;
-    background: var(--paper);
-    border-inline-start: 1px solid var(--line);
+    /* Boxes inside the open card sit on their own surface. */
+    --surface: var(--panel-surface);
+    background: var(--panel);
+    border-inline-start: var(--border) solid var(--divider);
     overflow: hidden;
 
     /* Below the split breakpoint the panel covers the board. */
@@ -228,8 +230,8 @@
     display: grid;
     gap: var(--space-2);
     padding: var(--space-3) var(--space-5) var(--space-4);
-    background: var(--surface);
-    border-block-end: 1px solid var(--line);
+    background: var(--panel);
+    border-block-end: var(--border) solid var(--divider);
 
     @media (width < 40rem) {
       padding-inline: var(--space-4);

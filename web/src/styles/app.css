@@ -1,5 +1,6 @@
 @layer reset, tokens, base, components, utilities;
 
+@import './fonts.css';
 @import './reset.css' layer(reset);
 @import './tokens.css' layer(tokens);
 @import './base.css' layer(base);

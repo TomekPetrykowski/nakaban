@@ -73,6 +73,7 @@ func Handler(svc *service.Service, log *slog.Logger, opt Options) http.Handler {
 	mux.HandleFunc("POST /api/cards/{ref}/attachments", s.upload)
 	mux.HandleFunc("GET /files/{id}", s.serveFile)
 	mux.HandleFunc("POST /api/cards/{ref}/reviews", s.submitReview)
+	mux.HandleFunc("POST /api/cards/{ref}/questions", s.askQuestion)
 	mux.HandleFunc("POST /api/threads/{id}/replies", s.replyToThread)
 	mux.HandleFunc("POST /api/threads/{id}/resolve", s.resolveThread)
 	mux.HandleFunc("PATCH /api/checklist/{id}", s.updateChecklist)

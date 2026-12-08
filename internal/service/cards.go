@@ -170,7 +170,7 @@ func (s *Service) move(ctx context.Context, actor workflow.Actor, ref, to, befor
 	}
 	return s.mutateCard(ctx, actor, ref, "card.moved", func(w *writer, c *store.Card) error {
 		from := workflow.Status(c.Status)
-		if err := workflow.CanMove(actor, from, target, workflow.Facts{OpenThreads: c.OpenThreads}); err != nil {
+		if err := workflow.CanMove(actor, from, target, workflow.Facts{OpenThreads: c.OpenThreads, OpenQuestions: c.OpenQuestions}); err != nil {
 			return rule(err)
 		}
 		if err := placeCard(w, c, target, beforeRef); err != nil {

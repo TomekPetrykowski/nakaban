@@ -6,7 +6,8 @@
   import Checklist from './Checklist.svelte'
   import ReviewTimeline from './ReviewTimeline.svelte'
   import ReviewBox from './ReviewBox.svelte'
-  import { cardById, updateCard, deleteCard, dismissAttention, fileUrl, openThreads } from '../lib/store.svelte.js'
+  import Questions from './Questions.svelte'
+  import { cardById, updateCard, deleteCard, dismissAttention, fileUrl, openThreads, openQuestions } from '../lib/store.svelte.js'
   import { STATUSES, relTime, dateTime } from '../lib/format.js'
   import { go, boardHref } from '../lib/router.svelte.js'
   import { openLightbox } from '../lib/ui.svelte.js'
@@ -35,6 +36,7 @@
   }
 
   const open = $derived(card ? openThreads(card).length : 0)
+  const questions = $derived(card ? openQuestions(card).length : 0)
 
   function close() {
     go(boardHref(slug).slice(1))
@@ -115,6 +117,7 @@
         </label>
         {#if card.reviewState === 'changes_requested'}<span class="chip changes">Changes requested</span>{/if}
         {#if open}<span class="chip"><Icon name="comment" size={12} />{open} open {open === 1 ? 'comment' : 'comments'}</span>{/if}
+        {#if questions}<span class="chip"><Icon name="comment" size={12} />{questions} open {questions === 1 ? 'question' : 'questions'}</span>{/if}
         {#if card.reviewRound > 0}<span class="chip">Review round {card.reviewRound}</span>{/if}
         <span class="spacer"></span>
         <span class="dates">
@@ -157,6 +160,10 @@
         <h3>Checklist</h3>
         <Checklist {card} />
       </section>
+
+      {#if card.status !== 'finished' || card.questions.length}
+        <Questions {card} />
+      {/if}
 
       {#if card.files.length}
         <section>

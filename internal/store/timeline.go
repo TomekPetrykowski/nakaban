@@ -79,19 +79,21 @@ func (t *Tx) InsertReply(cardID, threadID int64, author, body, at string) error 
 func (t *Tx) ThreadByID(id int64) (*Thread, error) {
 	var th Thread
 	var resolved sql.NullString
+	var review sql.NullInt64
 	err := t.queryRow(`SELECT id, card_id, review_id, author, body_md, created_at, resolved_at FROM comments
-		WHERE id = ? AND review_id IS NOT NULL`, id).
-		Scan(&th.ID, &th.CardID, &th.ReviewID, &th.Author, &th.Body, &th.At, &resolved)
+		WHERE id = ? AND thread_id = id`, id).
+		Scan(&th.ID, &th.CardID, &review, &th.Author, &th.Body, &th.At, &resolved)
 	if err != nil {
 		return nil, notFound(err)
 	}
+	th.ReviewID = review.Int64
 	th.ResolvedAt = strPtr(resolved)
 	return &th, nil
 }
 
 // ResolveThread marks a thread resolved.
 func (t *Tx) ResolveThread(id int64, at string) error {
-	_, err := t.exec(`UPDATE comments SET resolved_at = ? WHERE id = ? AND review_id IS NOT NULL`, at, id)
+	_, err := t.exec(`UPDATE comments SET resolved_at = ? WHERE id = ? AND thread_id = id`, at, id)
 	return err
 }
 
@@ -143,10 +145,13 @@ func (t *Tx) attachTimelines(cards []*Card) error {
 		if err := rows.Scan(&id, &cardID, &reviewID, &threadID, &author, &body, &at, &resolved); err != nil {
 			return err
 		}
-		if reviewID.Valid {
+		if threadID.Int64 == id {
+			// A thread: of a review, or a question when it has no review.
 			th := &Thread{ID: id, CardID: cardID, ReviewID: reviewID.Int64, Author: author, Body: body, At: at, ResolvedAt: strPtr(resolved), Replies: []*Reply{}}
 			threads[id] = th
-			if e := entries[reviewID.Int64]; e != nil {
+			if !reviewID.Valid {
+				byCard[cardID].Questions = append(byCard[cardID].Questions, th)
+			} else if e := entries[reviewID.Int64]; e != nil {
 				e.Threads = append(e.Threads, th)
 			}
 		} else if th := threads[threadID.Int64]; th != nil {
@@ -154,4 +159,19 @@ func (t *Tx) attachTimelines(cards []*Card) error {
 		}
 	}
 	return rows.Err()
+}
+
+// InsertQuestion starts a thread outside the review.
+func (t *Tx) InsertQuestion(cardID int64, author, body, at string) (int64, error) {
+	res, err := t.exec(`INSERT INTO comments (card_id, review_id, author, body_md, created_at) VALUES (?, NULL, ?, ?, ?)`,
+		cardID, author, body, at)
+	if err != nil {
+		return 0, err
+	}
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+	_, err = t.exec(`UPDATE comments SET thread_id = id WHERE id = ?`, id)
+	return id, err
 }

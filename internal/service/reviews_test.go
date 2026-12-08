@@ -103,3 +103,51 @@ func TestCreateInAccepting(t *testing.T) {
 		t.Fatalf("created in accepting: round %d, timeline %+v", c.ReviewRound, c.Timeline)
 	}
 }
+
+func TestQuestions(t *testing.T) {
+	s, ctx := setup(t)
+	mc := must[*store.Card](t)
+	mc(s.CreateCard(ctx, agent, "nabakan", CardInput{Title: "Backups"}))
+
+	// The agent asks on a card still in the backlog.
+	c, qid, err := s.AskQuestion(ctx, agent, "AK-1", "Which bucket should I use?")
+	if err != nil || c.OpenQuestions != 1 || len(c.Questions) != 1 || c.Questions[0].Author != "agent" {
+		t.Fatalf("ask: %+v %v", c, err)
+	}
+	if c.OpenThreads != 0 {
+		t.Fatal("a question counted as a review comment")
+	}
+	if n := must[[]*store.Notification](t)(s.ListNotifications(ctx, true)); len(n) != 2 || n[0].Kind != "question" {
+		t.Fatalf("question notification: %+v", n)
+	}
+	_, _, err = s.AskQuestion(ctx, agent, "AK-1", "  ")
+	wantKind(t, err, Invalid)
+
+	// The user answers; the agent cannot resolve, the user can.
+	c = mc(s.ReplyToThread(ctx, user, qid, "Use eu-central."))
+	if len(c.Questions[0].Replies) != 1 {
+		t.Fatalf("reply missing: %+v", c.Questions[0])
+	}
+	_, err = s.ResolveThread(ctx, agent, qid)
+	wantKind(t, err, Rule)
+
+	// An open question blocks Accept, and does not let the agent take the card back.
+	mc(s.MoveCard(ctx, user, "AK-1", "accepting", ""))
+	_, err = s.MoveCard(ctx, agent, "AK-1", "in-progress", "")
+	wantKind(t, err, Rule)
+	_, err = s.SubmitReview(ctx, user, "AK-1", ReviewInput{Verdict: "accept"})
+	wantKind(t, err, Rule)
+
+	c = mc(s.ResolveThread(ctx, user, qid))
+	if c.OpenQuestions != 0 || c.Questions[0].ResolvedAt == nil {
+		t.Fatalf("resolve: %+v", c)
+	}
+	_, err = s.ReplyToThread(ctx, agent, qid, "more")
+	wantKind(t, err, Rule)
+	c = mc(s.SubmitReview(ctx, user, "AK-1", ReviewInput{Verdict: "accept"}))
+	if c.Status != "finished" {
+		t.Fatalf("accept: %s", c.Status)
+	}
+	_, _, err = s.AskQuestion(ctx, user, "AK-1", "Late thought")
+	wantKind(t, err, Rule)
+}

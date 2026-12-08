@@ -36,16 +36,19 @@ Five fixed states: `backlog`, `todo`, `in-progress`, `accepting`, `finished`.
 | todo → in-progress | yes | yes |
 | in-progress → todo | yes | yes |
 | in-progress → accepting | yes, with a summary | yes |
-| accepting → finished (Accept) | **never** | yes, only with no open threads |
+| accepting → finished (Accept) | **never** | yes, only with no open threads (review comments or questions) |
 | accepting → in-progress | yes, **only when the card has open review threads** | yes (Request changes, requires ≥1 comment) |
 | any other move | no | yes |
 
 - The agent takes work only from `todo`.
-- Comments exist **only in review**. Each review comment starts a thread, and the agent
-  replies in threads.
+- Threads come in two kinds. **Review comments**: each comment in a review starts a thread.
+  **Questions**: either side may start a thread outside the review on a card in any state but
+  `finished` (agent: `ask_question`, e.g. on a card it proposed in the backlog). The other side
+  replies in the thread. Only open *review* threads let the agent take a card back from
+  `accepting`; an agent question waiting for the user counts as "needs you".
 - **Only the user** resolves threads. A resolved thread cannot be reopened; a new remark
   means a new thread.
-- Accept is blocked while any thread is open.
+- Accept is blocked while any thread is open (review comment or question).
 - Attention flag ("agent waiting for you in CLI"): set by the agent and cleared by the
   agent's next mutation of that card, by `clear_attention`, or by the user's Dismiss.
 - **Sprints:** a board may have at most one active sprint. The backlog is shared by the
@@ -200,3 +203,6 @@ make docker              # docker build -t nabakan .
 - 2026-12-08: Colours follow Catppuccin: Latte for the light theme, Frappé for the dark one, with
   slightly thicker borders. A monospace font may come later. Why: the user wants a more
   distinctive look.
+- 2026-12-08: Questions outside the review: the agent asks on any card (backlog included) and
+  the user answers there, or the user asks the agent. Why: the agent raised questions on backlog
+  cards and the user had no way to answer them on the board.

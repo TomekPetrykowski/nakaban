@@ -54,7 +54,7 @@ func (s *Service) SubmitReview(ctx context.Context, actor workflow.Actor, ref st
 			if len(comments) > 0 {
 				return invalid("accepting closes the card, so new comments would never be answered; remove them or choose another verdict")
 			}
-			err = workflow.CanAccept(actor, status, workflow.Facts{OpenThreads: c.OpenThreads})
+			err = workflow.CanAccept(actor, status, workflow.Facts{OpenThreads: c.OpenThreads, OpenQuestions: c.OpenQuestions})
 		default:
 			return invalid("the verdict must be comment, request_changes or accept")
 		}
@@ -106,7 +106,7 @@ func (s *Service) ReplyToThread(ctx context.Context, actor workflow.Actor, threa
 			return notFoundAs(err, "thread")
 		}
 		if th.ResolvedAt != nil {
-			return &Error{Kind: Rule, Message: "this thread is resolved; a new remark needs a new comment in a review"}
+			return &Error{Kind: Rule, Message: "this thread is resolved and cannot be reopened; start a new question or review comment"}
 		}
 		if err := w.tx.InsertReply(c.ID, threadID, string(actor), body, w.now); err != nil {
 			return err
@@ -136,7 +136,32 @@ func (s *Service) ResolveThread(ctx context.Context, actor workflow.Actor, threa
 	})
 }
 
-// CardOfThread returns the ref of the card a review thread belongs to.
+// AskQuestion starts a thread outside the review: the agent asks before or during the work,
+// or the user comments on a card in any state but finished. The other side replies in it and
+// only the user resolves it.
+func (s *Service) AskQuestion(ctx context.Context, actor workflow.Actor, ref, body string) (*store.Card, int64, error) {
+	body = strings.TrimSpace(body)
+	if body == "" {
+		return nil, 0, invalid("the question is empty")
+	}
+	if len(body) > maxReviewText {
+		return nil, 0, invalid("the question is too long")
+	}
+	var id int64
+	c, err := s.mutateCard(ctx, actor, ref, "comment.added", func(w *writer, c *store.Card) error {
+		if err := workflow.CanAsk(actor, workflow.Status(c.Status)); err != nil {
+			return rule(err)
+		}
+		var err error
+		if id, err = w.tx.InsertQuestion(c.ID, string(actor), body, w.now); err != nil {
+			return err
+		}
+		return w.notify(c, "question", "has a question from the agent: "+clip(body, 120))
+	})
+	return c, id, err
+}
+
+// CardOfThread returns the ref of the card a thread belongs to.
 func (s *Service) CardOfThread(ctx context.Context, threadID int64) (string, error) {
 	var ref string
 	err := s.read(ctx, func(tx *store.Tx) error {

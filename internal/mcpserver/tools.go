@@ -53,8 +53,12 @@ type (
 		Card    string `json:"card" jsonschema:"card id, e.g. AK-12"`
 		Summary string `json:"summary" jsonschema:"markdown: what changed, how to check it, anything left out; link images as ![name](/files/ID)"`
 	}
+	questionInput struct {
+		Card     string `json:"card" jsonschema:"card id, e.g. AK-12"`
+		Question string `json:"question" jsonschema:"markdown: one question for the user"`
+	}
 	replyInput struct {
-		Thread int64  `json:"thread" jsonschema:"review thread id, from get_card"`
+		Thread int64  `json:"thread" jsonschema:"thread id (review comment or question), from get_card"`
 		Body   string `json:"body" jsonschema:"markdown: what you changed, or your question"`
 	}
 	attentionInput struct {
@@ -98,7 +102,9 @@ func (b *board) register(s *mcp.Server) {
 		handler(b, "submit_for_review", b.submit))
 	mcp.AddTool(s, add("take_back_for_changes", "Address the user's review comments: accepting → in-progress. Allowed only while the card has open comments; returns them.", nil),
 		handler(b, "take_back_for_changes", b.takeBack))
-	mcp.AddTool(s, add("reply_to_thread", "Answer a review comment thread, e.g. say what you changed. Only the user resolves threads.", nil),
+	mcp.AddTool(s, add("ask_question", "Ask the user something about a card, in any state but finished (e.g. a backlog card you proposed). It becomes a thread the user answers on the board; read the answer later with get_card. Use request_attention instead when you are blocked in the terminal right now.", nil),
+		handler(b, "ask_question", b.askQuestion))
+	mcp.AddTool(s, add("reply_to_thread", "Answer a thread: a review comment (say what you changed) or a question. Only the user resolves threads.", nil),
 		handler(b, "reply_to_thread", b.reply))
 
 	mcp.AddTool(s, add("checklist_add", "Append steps to a card's checklist.", nil),
@@ -457,6 +463,18 @@ func (b *board) attachImage(ctx context.Context, in imageInput) (*mcp.CallToolRe
 		return nil, err
 	}
 	return text("Attached to %s as /files/%d. Show it with: ![%s](/files/%d)", c.Ref, att.ID, strings.NewReplacer("[", "", "]", "").Replace(att.Name), att.ID), nil
+}
+
+func (b *board) askQuestion(ctx context.Context, in questionInput) (*mcp.CallToolResult, error) {
+	c, err := b.card(ctx, in.Card)
+	if err != nil {
+		return nil, err
+	}
+	_, id, err := b.svc.AskQuestion(ctx, agent, c.Ref, in.Question)
+	if err != nil {
+		return nil, err
+	}
+	return text("Asked on %s as thread %d. The user answers on the board; check with get_card before you rely on the answer.", c.Ref, id), nil
 }
 
 func (b *board) requestAttention(ctx context.Context, in attentionInput) (*mcp.CallToolResult, error) {

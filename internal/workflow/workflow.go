@@ -53,6 +53,8 @@ func deny(format string, args ...any) error {
 type Facts struct {
 	// OpenThreads is the number of unresolved review comments.
 	OpenThreads int
+	// OpenQuestions is the number of unresolved questions (threads outside the review).
+	OpenQuestions int
 }
 
 // CanCreate checks creating a card in status.
@@ -139,6 +141,21 @@ func CanAccept(actor Actor, status Status, f Facts) error {
 	}
 	if f.OpenThreads > 0 {
 		return deny("resolve the %d open %s before accepting", f.OpenThreads, plural(f.OpenThreads, "comment", "comments"))
+	}
+	if f.OpenQuestions > 0 {
+		return deny("resolve the %d open %s before accepting", f.OpenQuestions, plural(f.OpenQuestions, "question", "questions"))
+	}
+	return nil
+}
+
+// CanAsk checks starting a question: a thread outside the review, for either side, on any
+// card that is not finished.
+func CanAsk(actor Actor, status Status) error {
+	if !status.Valid() {
+		return deny("unknown status %q", status)
+	}
+	if status == Finished {
+		return deny("the card is finished; create a new card for follow-up work")
 	}
 	return nil
 }

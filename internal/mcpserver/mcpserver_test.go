@@ -143,9 +143,16 @@ func TestAgentWorkflow(t *testing.T) {
 	call("list_cards", map[string]any{"status": "finished"}, true, "AK-1 [finished] Login page")
 	call("list_cards", map[string]any{"status": "done"}, false, "unknown status")
 
+	// Questions work on any card that is not finished.
+	call("create_card", map[string]any{"title": "Question card"}, true, "AK-2")
+	call("ask_question", map[string]any{"card": "AK-2", "question": "Which bucket?"}, true, "as thread")
+	call("get_card", map[string]any{"card": "AK-2"}, true, "(OPEN, asked by you)")
+	call("list_cards", map[string]any{"status": "backlog"}, true, "1 open question")
+	call("ask_question", map[string]any{"card": "AK-1", "question": "Late?"}, false, "finished")
+
 	// The export links images to the server the agent reached.
 	call("export_board", nil, true, "=== .nabakan/nabakan/finished/AK-1-login-page.md")
-	call("export_board", map[string]any{"include_finished": false}, true, "Write these 1 files")
+	call("export_board", map[string]any{"include_finished": false}, true, "Write these 2 files")
 	call("export_board", nil, true, "]("+srv.URL+"/files/1)")
 
 	// Events carry the agent as the actor, so the UI notifies the user.

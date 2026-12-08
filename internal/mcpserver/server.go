@@ -110,6 +110,7 @@ Columns: backlog → todo → in-progress → accepting → finished.
 - When done, submit_for_review with a summary of what changed and how to check it. Attach screenshots with attach_image when they help.
 - Only the user accepts a card (accepting → finished) and only the user resolves review comments.
 - When the user asks you to address review comments, call take_back_for_changes (allowed only while comments are open), fix things, answer each thread with reply_to_thread, then submit_for_review again.
+- Questions that can wait for the user (scope, choices on a card you proposed, anything unclear in the backlog) go on the card with ask_question. The user answers in that thread on the board; get_card shows the answers. Questions the user started appear there too: answer them with reply_to_thread. Only the user resolves questions, and an open question blocks Accept.
 - Before you ask the user something in the terminal and wait for the answer, call request_attention on the card so the board shows you are waiting. Your next action on the card clears it.
 - When the user wants the board saved in the repository, call export_board and write the files it returns.
 - Tool errors explain the rule that blocked you and what to do instead. Do not try to work around them.

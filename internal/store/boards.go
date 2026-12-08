@@ -83,7 +83,9 @@ type BoardCounts struct {
 	Counts    map[string]int `json:"counts"`
 	Attention int            `json:"attention"`
 	Review    int            `json:"review"`
-	LastAt    string         `json:"lastAt"`
+	// Questions counts open questions where the agent spoke last.
+	Questions int    `json:"questions"`
+	LastAt    string `json:"lastAt"`
 }
 
 // CountCards counts the backlog plus the cards of sprintID (nil = cards outside any sprint).
@@ -111,6 +113,12 @@ func (t *Tx) CountCards(boardID int64, sprintID *int64) (*BoardCounts, error) {
 			COALESCE(SUM(status = 'accepting'), 0),
 			MAX(updated_at)
 		FROM cards WHERE board_id = ?`, boardID).Scan(&c.Attention, &c.Review, &last)
+	if err != nil {
+		return nil, err
+	}
 	c.LastAt = last.String
+	err = t.queryRow(`SELECT COUNT(*) FROM comments q JOIN cards c ON c.id = q.card_id
+		WHERE c.board_id = ? AND q.review_id IS NULL AND q.thread_id = q.id AND q.resolved_at IS NULL
+		AND (SELECT m.author FROM comments m WHERE m.thread_id = q.id ORDER BY m.id DESC LIMIT 1) = 'agent'`, boardID).Scan(&c.Questions)
 	return c, err
 }

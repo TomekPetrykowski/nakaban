@@ -39,6 +39,11 @@ created_at: 2026-12-01T10:00:00Z
 
 # AK-1 Idea: dark mode
 
+## Questions
+
+- [open] agent: Follow the system theme?
+  - user: Yes, with a toggle.
+
 
 === .nabakan/nabakan/in-progress/AK-2-login-page-v2.md
 ---

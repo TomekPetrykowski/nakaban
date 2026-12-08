@@ -254,6 +254,22 @@ func (s *Server) submitReview(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, c)
 }
 
+// askQuestion starts a thread outside the review, on a card in any state but finished.
+func (s *Server) askQuestion(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Body string `json:"body"`
+	}
+	if !decode(w, r, &in) {
+		return
+	}
+	c, _, err := s.svc.AskQuestion(r.Context(), actor, r.PathValue("ref"), in.Body)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, c)
+}
+
 func (s *Server) replyToThread(w http.ResponseWriter, r *http.Request) {
 	id, ok := pathID(w, r)
 	if !ok {

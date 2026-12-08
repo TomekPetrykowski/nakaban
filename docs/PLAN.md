@@ -45,7 +45,7 @@ Reguły egzekwuje serwer w jednym miejscu (`internal/workflow`). MCP i REST prze
 - Typowy przepływ użytkownika: zostawia komentarze (werdykt `comment`), potem w CLI mówi agentowi „popraw”. Agent sam przenosi kartę `accepting → in-progress` (`take_back_for_changes`), co ustawia `changes_requested`. Bez otwartych wątków serwer odrzuca to przejście z czytelnym błędem. Agent nie może też zamknąć karty ani rozwiązywać wątków.
 - Accept jest zablokowany, dopóki są otwarte wątki. UI pokazuje „Resolve all threads to accept”.
 - Po poprawkach agent wywołuje znowu `submit_for_review` (karta wraca do `accepting`, flaga `changes_requested` się czyści, `review_round++`).
-- Komentarze istnieją **tylko w kontekście review**. Nie ma ogólnego czatu na karcie.
+- Wątki są dwojakie: **komentarze review** (każdy komentarz w review zaczyna wątek) oraz **pytania** poza review, które każda strona może zadać na karcie w dowolnym stanie poza `finished` (agent: `ask_question`). Nie ma ogólnego czatu na karcie. Otwarte pytania też blokują Accept, ale nie pozwalają agentowi cofnąć karty z `accepting`.
 
 **„Agent czeka na Ciebie w CLI” (attention):**
 - Agent przed zadaniem pytania w terminalu wywołuje `request_attention(card, message)`.
@@ -85,7 +85,7 @@ cards         id, board_id, sprint_id (NULL = backlog / board without sprints),
 checklist     id, card_id, text, done, position, updated_by, updated_at
 reviews       id, card_id, kind (submission|review|taken-back), author (user|agent),
               verdict (comment|request_changes|accept, tylko review), body_md, round, created_at
-comments      id, card_id, review_id (NULL dla odpowiedzi), thread_id (root id; root: = id),
+comments      id, card_id, review_id (NULL dla odpowiedzi i pytań), thread_id (root id; root: = id),
               author (user|agent), body_md, resolved_at (tylko root), created_at
 attachments   id, card_id, owner_kind (card|comment|review), owner_id, filename, mime,
               size, sha256, width, height, caption, created_by, created_at
@@ -147,6 +147,7 @@ POST   /api/cards/{id}/move                         {status, before_id?, after_i
 DELETE /api/cards/{id}
 POST   /api/cards/{id}/checklist   PATCH/DELETE /api/checklist/{id}   POST /api/cards/{id}/checklist/reorder
 POST   /api/cards/{id}/reviews                      {verdict, body, comments:[string]}
+POST   /api/cards/{ref}/questions                   {body} pytanie poza review (stan inny niż finished)
 POST   /api/threads/{id}/replies                    {body} (user też może dopisać w wątku)
 POST   /api/threads/{id}/resolve
 DELETE /api/cards/{id}/attention
@@ -177,7 +178,8 @@ Konfiguracja w repo: `claude mcp add --transport http nabakan http://kanban.lan:
 | `checklist_add(card, items[])`, `checklist_update(item, done?, text?)` | |
 | `attach_image(card, data_base64, name?)` | typ rozpoznawany z zawartości; zwraca markdown do wklejenia w opis, podsumowanie albo odpowiedź |
 | `submit_for_review(card, summary)` | → accepting, podsumowanie trafia do osi review jako zgłoszenie rundy |
-| `reply_to_thread(thread, body)` | odpowiedź na komentarz review |
+| `reply_to_thread(thread, body)` | odpowiedź w wątku: komentarz review albo pytanie |
+| `ask_question(card, question)` | pytanie do użytkownika na karcie w dowolnym stanie poza finished |
 | `request_attention(card, message)` / `clear_attention(card)` | flaga „czekam w CLI” |
 | `export_board(include_finished?)` | zwraca listę `{path, content}` dla `.nabakan/<slug>/…` do zapisania w repo przez agenta |
 
@@ -277,7 +279,7 @@ Mocki najlepiej robić od razu jako komponenty Svelte na danych z pliku `mock-da
 Pierwszy plik tworzony w projekcie. Opisuje, jak agenci (Claude Code i inni) pracują nad **kodem nabakan**. `CLAUDE.md` zawiera tylko `@AGENTS.md`, żeby Claude Code go wczytywał. Zawartość:
 
 - **O projekcie**: jedno zdanie celu oraz stos (Go 1.26+ stdlib + modernc SQLite + MCP go-sdk, Svelte 5 + Vite SPA embedowane w binarce, czysty nowoczesny CSS, Docker distroless).
-- **Reguły domenowe (źródło prawdy, nie łamać)**: 5 stałych stanów, tabela przejść aktor × stan z sekcji 1 (w tym: agent bierze tylko z `todo`, nigdy nie przenosi do `finished`, `accepting → in-progress` tylko przy otwartych wątkach, resolve wątków tylko użytkownik, Accept zablokowany przy otwartych wątkach, komentarze tylko w review). Reguły żyją wyłącznie w `internal/workflow`.
+- **Reguły domenowe (źródło prawdy, nie łamać)**: 5 stałych stanów, tabela przejść aktor × stan z sekcji 1 (w tym: agent bierze tylko z `todo`, nigdy nie przenosi do `finished`, `accepting → in-progress` tylko przy otwartych wątkach, resolve wątków tylko użytkownik, Accept zablokowany przy otwartych wątkach, wątki tylko w review albo jako pytania na karcie). Reguły żyją wyłącznie w `internal/workflow`.
 - **Architektura**: podział pakietów, MCP i REST jako cienkie warstwy nad `service`, każda mutacja emituje event, aktor przekazywany jawnie.
 - **Styl pracy**:
   - małe kroki zgodne z etapami planu, każdy kończy się działającym buildem i testami

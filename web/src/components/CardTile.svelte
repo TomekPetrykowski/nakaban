@@ -1,6 +1,6 @@
 <script>
   import Icon from './Icon.svelte'
-  import { openThreads, fileUrl } from '../lib/store.svelte.js'
+  import { openThreads, questionsForYou, fileUrl } from '../lib/store.svelte.js'
   import { drag } from '../lib/ui.svelte.js'
   import { cardHref, route } from '../lib/router.svelte.js'
   import { relTime } from '../lib/format.js'
@@ -11,6 +11,8 @@
   const done = $derived(card.checklist.filter((i) => i.done).length)
   const total = $derived(card.checklist.length)
   const open = $derived(openThreads(card).length)
+  /** Questions the agent asked that wait for an answer. */
+  const asks = $derived(questionsForYou(card).length)
   const finished = $derived(card.status === 'finished')
   const thumb = $derived(!finished && card.files.length ? fileUrl(card.files[0].id) : null)
   const selected = $derived(route.card === card.id)
@@ -35,7 +37,7 @@
   class:finished
   class:selected
   class:attention={!!card.attention}
-  class:to-review={toReview}
+  class:to-review={toReview || asks > 0}
   class:dragging={drag.id === card.id}
   {hidden}
   href={cardHref(card.board, card.id)}
@@ -70,8 +72,11 @@
 
   <span class="title">{card.title}</span>
 
-  {#if !finished && (toReview || card.reviewState === 'changes_requested' || open)}
+  {#if !finished && (toReview || card.reviewState === 'changes_requested' || open || asks)}
     <span class="flags">
+      {#if asks}
+        <span class="chip question"><Icon name="comment" size={12} />{asks === 1 ? 'Question for you' : `${asks} questions for you`}</span>
+      {/if}
       {#if toReview}
         <span class="chip review">Ready for review</span>
       {/if}
@@ -213,7 +218,8 @@
     gap: 0.25rem;
   }
 
-  .chip.review {
+  .chip.review,
+  .chip.question {
     background: var(--you-soft);
     color: light-dark(var(--you-ink), var(--you));
     box-shadow: inset 0 0 0 var(--border) var(--you);

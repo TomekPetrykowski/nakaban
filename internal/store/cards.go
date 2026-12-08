@@ -10,7 +10,8 @@ import (
 const cardSelect = `SELECT c.id, b.key, c.board_id, b.slug, c.sprint_id, c.number, c.title, c.description_md, c.status,
 	c.position, c.created_by, c.review_state, c.review_round, c.attention_message, c.attention_since,
 	c.created_at, c.updated_at, c.started_at, c.submitted_at, c.finished_at,
-	(SELECT COUNT(*) FROM comments m WHERE m.card_id = c.id AND m.review_id IS NOT NULL AND m.resolved_at IS NULL)
+	(SELECT COUNT(*) FROM comments m WHERE m.card_id = c.id AND m.review_id IS NOT NULL AND m.resolved_at IS NULL),
+	(SELECT COUNT(*) FROM comments m WHERE m.card_id = c.id AND m.review_id IS NULL AND m.thread_id = m.id AND m.resolved_at IS NULL)
 	FROM cards c JOIN boards b ON b.id = c.board_id`
 
 func scanCard(row interface{ Scan(...any) error }) (*Card, error) {
@@ -20,7 +21,7 @@ func scanCard(row interface{ Scan(...any) error }) (*Card, error) {
 	var attMsg, attSince, started, submitted, finished sql.NullString
 	err := row.Scan(&c.ID, &key, &c.BoardID, &c.Board, &sprint, &c.Number, &c.Title, &c.Description, &c.Status,
 		&c.Position, &c.CreatedBy, &c.ReviewState, &c.ReviewRound, &attMsg, &attSince,
-		&c.CreatedAt, &c.UpdatedAt, &started, &submitted, &finished, &c.OpenThreads)
+		&c.CreatedAt, &c.UpdatedAt, &started, &submitted, &finished, &c.OpenThreads, &c.OpenQuestions)
 	if err != nil {
 		return nil, notFound(err)
 	}
@@ -33,6 +34,7 @@ func scanCard(row interface{ Scan(...any) error }) (*Card, error) {
 	c.Checklist = []ChecklistItem{}
 	c.Files = []Attachment{}
 	c.Timeline = []*TimelineEntry{}
+	c.Questions = []*Thread{}
 	return &c, nil
 }
 

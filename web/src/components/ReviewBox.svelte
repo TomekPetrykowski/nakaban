@@ -1,7 +1,7 @@
 <script>
   import Icon from './Icon.svelte'
   import MarkdownEditor from './MarkdownEditor.svelte'
-  import { openThreads, submitReview } from '../lib/store.svelte.js'
+  import { openThreads, openQuestions, submitReview } from '../lib/store.svelte.js'
 
   /** @type {{ card: any }} */
   let { card } = $props()
@@ -10,11 +10,13 @@
   let body = $state('')
   let comments = $state([])
 
-  const open = $derived(openThreads(card).length)
+  // Accept waits for review comments and questions alike.
+  const open = $derived(openThreads(card).length + openQuestions(card).length)
+  const openText = $derived(`${open} open ${open === 1 ? 'thread' : 'threads'}`)
   const newComments = $derived(comments.filter((c) => c.trim()).length)
 
   const problem = $derived.by(() => {
-    if (verdict === 'accept' && open) return `Resolve the ${open} open ${open === 1 ? 'comment' : 'comments'} before accepting.`
+    if (verdict === 'accept' && open) return `Resolve the ${openText} before accepting.`
     if (verdict === 'accept' && newComments) return 'Accepting closes the card, so new comments would never be answered. Remove them or choose another option.'
     if (verdict === 'request_changes' && !newComments) return 'Add at least one comment that says what to change.'
     if (verdict === 'comment' && !newComments && !body.trim()) return 'Write a summary or add a comment.'
@@ -67,7 +69,7 @@
     </label>
     <label class:blocked={open > 0}>
       <input type="radio" bind:group={verdict} value="accept" />
-      <span><b>Accept</b><small>{open ? `Blocked by ${open} open ${open === 1 ? 'comment' : 'comments'}.` : 'Move the card to finished.'}</small></span>
+      <span><b>Accept</b><small>{open ? `Blocked by ${openText}.` : 'Move the card to finished.'}</small></span>
     </label>
   </fieldset>
 

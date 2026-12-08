@@ -220,6 +220,20 @@ func cardFile(c *store.Card, sprints map[int64]*store.Sprint) string {
 		}
 		w.WriteString("\n")
 	}
+	if len(c.Questions) > 0 {
+		w.WriteString("## Questions\n\n")
+		for _, th := range c.Questions {
+			state := "open"
+			if th.ResolvedAt != nil {
+				state = "resolved"
+			}
+			fmt.Fprintf(&w, "- [%s] %s: %s\n", state, strings.ToLower(map[string]string{"agent": "Agent", "user": "User"}[th.Author]), quoteBlock(th.Body))
+			for _, r := range th.Replies {
+				fmt.Fprintf(&w, "  - %s: %s\n", strings.ToLower(map[string]string{"agent": "Agent", "user": "User"}[r.Author]), quoteBlock(r.Body))
+			}
+		}
+		w.WriteString("\n")
+	}
 	if len(c.Timeline) > 0 {
 		w.WriteString("## Review\n")
 		for _, e := range c.Timeline {

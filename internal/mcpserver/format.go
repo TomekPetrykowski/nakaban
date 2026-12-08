@@ -25,6 +25,9 @@ func cardLine(c *store.Card) string {
 	if c.OpenThreads > 0 {
 		fmt.Fprintf(&b, " · %s", plural(c.OpenThreads, "open review comment", "open review comments"))
 	}
+	if c.OpenQuestions > 0 {
+		fmt.Fprintf(&b, " · %s", plural(c.OpenQuestions, "open question", "open questions"))
+	}
 	if c.ReviewState == "changes_requested" && c.Status == "in-progress" {
 		b.WriteString(" · changes requested")
 	}
@@ -73,6 +76,19 @@ func cardText(c *store.Card) string {
 		}
 	}
 
+	if len(c.Questions) > 0 {
+		b.WriteString("\n## Questions\n")
+		for _, th := range c.Questions {
+			who := map[string]string{"agent": "you", "user": "the user"}[th.Author]
+			if th.ResolvedAt != nil {
+				fmt.Fprintf(&b, "\n- Thread %d (resolved, asked by %s): %s\n", th.ID, who, firstLine(th.Body))
+				continue
+			}
+			fmt.Fprintf(&b, "\n- Thread %d (OPEN, asked by %s):\n%s\n", th.ID, who, indent(th.Body))
+			writeReplies(&b, th)
+		}
+	}
+
 	if len(c.Timeline) > 0 {
 		b.WriteString("\n## Review\n")
 		for _, e := range c.Timeline {
@@ -104,10 +120,14 @@ func writeTimelineEntry(b *strings.Builder, e *store.TimelineEntry) {
 				continue
 			}
 			fmt.Fprintf(b, "\n- Thread %d (OPEN):\n%s\n", th.ID, indent(th.Body))
-			for _, r := range th.Replies {
-				fmt.Fprintf(b, "  - reply from %s:\n%s\n", map[string]string{"agent": "you", "user": "the user"}[r.Author], indent(indent(r.Body)))
-			}
+			writeReplies(b, th)
 		}
+	}
+}
+
+func writeReplies(b *strings.Builder, th *store.Thread) {
+	for _, r := range th.Replies {
+		fmt.Fprintf(b, "  - reply from %s:\n%s\n", map[string]string{"agent": "you", "user": "the user"}[r.Author], indent(indent(r.Body)))
 	}
 }
 

@@ -5,15 +5,17 @@
   import { resolveThread, replyToThread } from '../lib/store.svelte.js'
   import { relTime, dateTime, firstLinePlain } from '../lib/format.js'
 
-  /** @type {{ card: any, thread: any }} */
-  let { card, thread } = $props()
+  /** @type {{ card: any, thread: any, question?: boolean }} */
+  let { card, thread, question = false } = $props()
 
   let replying = $state(false)
   let reply = $state('')
   let expanded = $state(false)
 
   const resolved = $derived(!!thread.resolvedAt)
-  const agentAnswered = $derived(thread.replies.some((r) => r.author === 'agent'))
+  /** Who spoke last decides who the thread waits for. */
+  const lastAuthor = $derived(thread.replies.at(-1)?.author ?? thread.author)
+  const waitsForYou = $derived(!resolved && lastAuthor === 'agent')
 
   function send() {
     if (!reply.trim()) return
@@ -34,7 +36,7 @@
   </div>
 {/snippet}
 
-<article class="thread" class:resolved class:collapsed={resolved && !expanded}>
+<article class="thread" class:resolved class:question class:waits-for-you={waitsForYou} class:collapsed={resolved && !expanded}>
   {#if resolved && !expanded}
     <button class="resolved-line" onclick={() => (expanded = true)}>
       <Icon name="check" size={14} />
@@ -70,7 +72,9 @@
         <span class="state done"><Icon name="check" size={13} />Resolved {relTime(thread.resolvedAt)}</span>
         <button class="btn ghost" onclick={() => (expanded = false)}>Collapse</button>
       {:else}
-        <span class="state">{agentAnswered ? 'The agent replied' : 'Waiting for the agent'}</span>
+        <span class="state" class:you={waitsForYou}>
+          {#if !waitsForYou}Waiting for the agent{:else if thread.replies.length}The agent replied{:else}Waiting for your answer{/if}
+        </span>
         <span class="spacer"></span>
         {#if !replying}
           <button class="btn ghost" onclick={() => (replying = true)}>Reply</button>
@@ -88,6 +92,14 @@
     border-radius: var(--radius-control);
     background: var(--surface);
     overflow: hidden;
+
+    &.question {
+      border-inline-start-color: var(--agent);
+    }
+
+    &.waits-for-you {
+      border-inline-start-color: var(--you);
+    }
 
     &.resolved {
       border-inline-start-color: var(--done);
@@ -164,6 +176,11 @@
     &.done {
       color: var(--done);
       margin-inline-end: auto;
+    }
+
+    &.you {
+      color: var(--you-strong);
+      font-weight: var(--weight-medium);
     }
   }
 

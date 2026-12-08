@@ -26,7 +26,8 @@ func snapshot() *service.Snapshot {
 		Board:   &store.Board{Slug: "nabakan", Name: "nabakan", Key: "AK", Description: "Kanban for agents | humans"},
 		Sprints: []*store.Sprint{{ID: 1, Name: "Sprint 1", Status: "closed"}, sp},
 		Cards: []*store.Card{
-			{Ref: "AK-1", Title: "Idea: dark mode", Status: "backlog", CreatedBy: "agent", CreatedAt: "2026-12-01T10:00:00Z"},
+			{Ref: "AK-1", Title: "Idea: dark mode", Status: "backlog", CreatedBy: "agent", CreatedAt: "2026-12-01T10:00:00Z",
+				Questions: []*store.Thread{{Author: "agent", Body: "Follow the system theme?", Replies: []*store.Reply{{Author: "user", Body: "Yes, with a toggle."}}}}},
 			{
 				Ref: "AK-2", Title: `Login page "v2"`, Status: "in-progress", SprintID: ptr(int64(2)), CreatedBy: "user",
 				Description: "Build the form.\n\n![form.png](/files/7)", ReviewState: "changes_requested", ReviewRound: 1,

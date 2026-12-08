@@ -1,6 +1,6 @@
 # nabakan
 
-[![CI](https://github.com/OWNER/nabakan/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/nabakan/actions/workflows/ci.yml)
+[![CI](https://github.com/TomekPetrykowski/nabakan/actions/workflows/ci.yml/badge.svg)](https://github.com/TomekPetrykowski/nabakan/actions/workflows/ci.yml)
 
 A small, self-hosted kanban board shared by an AI coding agent and you. The agent plans and
 reports its work through MCP; you follow along in the browser, approve what it may work on and
@@ -27,7 +27,7 @@ One Go binary with the web UI built in, SQLite for storage. No accounts or authe
 ### Docker
 
 ```sh
-docker run -d --name nabakan -p 8080:8080 -v nabakan-data:/data ghcr.io/OWNER/nabakan:latest
+docker run -d --name nabakan -p 8080:8080 -v nabakan-data:/data ghcr.io/tomekpetrykowski/nabakan:latest
 ```
 
 Open http://localhost:8080 (or `http://<server>:8080`). Data lives in the `nabakan-data`

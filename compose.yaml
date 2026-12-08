@@ -2,7 +2,7 @@
 # Put your own reverse proxy (with HTTPS) in front; see README.
 services:
   nabakan:
-    image: ghcr.io/OWNER/nabakan:latest
+    image: ghcr.io/tomekpetrykowski/nabakan:latest
     restart: unless-stopped
     ports:
       - "8080:8080"

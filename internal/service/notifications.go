@@ -97,7 +97,14 @@ func (s *Service) HookAttention(ctx context.Context, slug, message string) (*sto
 	if len(working) == 0 {
 		return nil, nil
 	}
-	sort.Slice(working, func(i, j int) bool { return working[i].UpdatedAt > working[j].UpdatedAt })
+	// Timestamps have millisecond precision, so ties are common: the newer card wins, which is
+	// the one most recently touched when one mutation changes several cards.
+	sort.Slice(working, func(i, j int) bool {
+		if working[i].UpdatedAt != working[j].UpdatedAt {
+			return working[i].UpdatedAt > working[j].UpdatedAt
+		}
+		return working[i].ID > working[j].ID
+	})
 	return s.SetAttention(ctx, workflow.Agent, working[0].Ref, message)
 }
 

@@ -1,0 +1,80 @@
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 100%;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+body {
+  font-size: var(--step-0);
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+  text-underline-offset: 0.18em;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+::selection {
+  background: color-mix(in oklch, var(--agent) 28%, transparent);
+}
+
+code, kbd, pre {
+  font-family: var(--font-code);
+  font-size: 0.875em;
+}
+
+input:not([type='checkbox'], [type='radio']), textarea, select {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  padding: 0.45rem 0.6rem;
+  inline-size: 100%;
+
+  &::placeholder {
+    color: var(--ink-3);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -1px;
+    border-color: transparent;
+  }
+}
+
+textarea {
+  resize: vertical;
+  min-block-size: 6rem;
+  line-height: 1.5;
+}
+
+input[type='checkbox'], input[type='radio'] {
+  accent-color: var(--agent);
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+label {
+  display: block;
+}
+
+/* Only real modals dim the page. Menus use a transparent backdrop that just catches the click. */
+dialog.modal::backdrop {
+  background: light-dark(oklch(25% 0.03 255 / 0.3), oklch(5% 0 0 / 0.55));
+}
+
+h1, h2, h3, h4, strong, b {
+  font-weight: var(--weight-strong);
+}

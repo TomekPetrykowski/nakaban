@@ -1,0 +1,95 @@
+=== .nabakan/nabakan/README.md
+# nabakan
+
+Kanban for agents | humans
+
+Snapshot of the nabakan board `nabakan`. The board is the source of truth; this folder is regenerated on export.
+
+**Active sprint:** Sprint 2 (2026-12-01 – 2026-12-14)
+
+**Goal:** Wire the UI to the backend
+
+## Backlog (1)
+
+| Card | Title | Checklist | Sprint |
+|---|---|---|---|
+| [AK-1](backlog/AK-1-idea-dark-mode.md) | Idea: dark mode |  |  |
+
+## In progress (1)
+
+| Card | Title | Checklist | Sprint |
+|---|---|---|---|
+| [AK-2](in-progress/AK-2-login-page-v2.md) | Login page "v2" | 1/2 | Sprint 2 |
+
+## Finished (1)
+
+| Card | Title | Checklist | Sprint |
+|---|---|---|---|
+| [AK-3](finished/AK-3-sqlite-store.md) | SQLite store |  | Sprint 1 |
+
+
+=== .nabakan/nabakan/backlog/AK-1-idea-dark-mode.md
+---
+id: AK-1
+title: "Idea: dark mode"
+status: backlog
+created_by: agent
+created_at: 2026-12-01T10:00:00Z
+---
+
+# AK-1 Idea: dark mode
+
+
+=== .nabakan/nabakan/in-progress/AK-2-login-page-v2.md
+---
+id: AK-2
+title: "Login page \"v2\""
+status: in-progress
+sprint: "Sprint 2"
+review_state: changes_requested
+review_round: 1
+created_by: user
+created_at: 2026-12-02T10:00:00Z
+started_at: 2026-12-03T09:00:00Z
+---
+
+# AK-2 Login page "v2"
+
+Build the form.
+
+![form.png](https://kanban.lan/files/7)
+
+## Checklist
+
+- [x] Form
+- [ ] Validation
+
+## Review
+
+### Round 1: submitted by agent (2026-12-04)
+
+Form done.
+
+### Commented (user, 2026-12-04)
+
+- [open] Button is
+    misaligned
+  - agent: Fixed.
+- [resolved] Typo
+
+Agent took the card back for changes (2026-12-04).
+
+=== .nabakan/nabakan/finished/AK-3-sqlite-store.md
+---
+id: AK-3
+title: "SQLite store"
+status: finished
+sprint: "Sprint 1"
+created_by: user
+created_at: 2026-11-20T10:00:00Z
+finished_at: 2026-11-25T10:00:00Z
+---
+
+# AK-3 SQLite store
+
+

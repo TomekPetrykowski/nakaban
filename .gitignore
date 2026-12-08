@@ -1,0 +1,16 @@
+# Build output
+/bin/
+/web/dist/
+/web/node_modules/
+
+# Local data
+/data/
+*.db
+*.db-wal
+*.db-shm
+/.nabakan/
+
+# Editors and local tool settings
+/.idea/
+/.vscode/
+.claude/settings.local.json

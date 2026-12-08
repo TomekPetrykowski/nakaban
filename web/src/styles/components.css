@@ -1,0 +1,238 @@
+/* Shared building blocks used across Svelte components. Component-specific styles stay scoped. */
+
+.btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.8rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: var(--step--1);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background 120ms, border-color 120ms;
+
+  &:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: var(--ink-3);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &.primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in oklch, var(--ink) 85%, var(--paper));
+    }
+  }
+
+  &.accept {
+    background: var(--done);
+    border-color: var(--done);
+    color: light-dark(white, oklch(18% 0.02 160));
+  }
+
+  &.changes {
+    background: var(--changes);
+    border-color: var(--changes);
+    color: light-dark(white, oklch(18% 0.03 8));
+  }
+
+  &.danger {
+    color: var(--changes);
+    border-color: color-mix(in oklch, var(--changes) 50%, var(--line));
+  }
+
+  &.ghost {
+    border-color: transparent;
+    background: transparent;
+
+    &:hover:not(:disabled) {
+      background: var(--surface-3);
+      border-color: transparent;
+    }
+  }
+
+  &.icon {
+    padding: 0.4rem;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--step--2);
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
+  white-space: nowrap;
+  background: var(--surface-3);
+  color: var(--ink-2);
+
+  &.you {
+    background: var(--you);
+    color: var(--you-ink);
+  }
+
+  &.changes {
+    background: var(--changes-soft);
+    color: var(--changes);
+  }
+
+  &.agent {
+    background: var(--agent-soft);
+    color: var(--agent);
+  }
+
+  &.done {
+    background: var(--done-soft);
+    color: var(--done);
+  }
+}
+
+.card-key {
+  font-weight: var(--weight-medium);
+  font-size: var(--step--2);
+  color: var(--ink-3);
+  letter-spacing: 0.01em;
+}
+
+/* Overlay dialogs */
+dialog.modal {
+  margin: auto;
+  inline-size: min(34rem, calc(100vw - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  background: var(--surface);
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-overlay);
+  overflow: auto;
+
+  &[open] {
+    animation: modal-in 160ms var(--ease-out);
+  }
+
+  > form, > .modal-body {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+  }
+
+  h2 {
+    font-size: var(--step-2);
+    font-weight: var(--weight-strong);
+    letter-spacing: -0.01em;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding-block-start: var(--space-2);
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+
+  > span {
+    font-size: var(--step--1);
+    font-weight: var(--weight-medium);
+  }
+
+  > small {
+    color: var(--ink-3);
+    font-size: 0.78rem;
+  }
+}
+
+.hint {
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+
+/* Rendered markdown */
+.prose {
+  font-size: var(--step-0);
+  line-height: 1.6;
+  max-inline-size: 68ch;
+
+  > * + * {
+    margin-block-start: 0.7em;
+  }
+
+  h1, h2, h3, h4 {
+    font-size: var(--step-1);
+    font-weight: var(--weight-strong);
+    margin-block-start: 1.1em;
+  }
+
+  ul, ol {
+    padding-inline-start: 1.3em;
+  }
+
+  li + li {
+    margin-block-start: 0.2em;
+  }
+
+  img {
+    border-radius: var(--radius-control);
+    border: 1px solid var(--line);
+    cursor: zoom-in;
+    max-block-size: 22rem;
+  }
+
+  code {
+    background: var(--surface-3);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: var(--surface-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-control);
+    overflow-x: auto;
+
+    code {
+      background: none;
+      padding: 0;
+    }
+  }
+
+  blockquote {
+    border-inline-start: 3px solid var(--line-strong);
+    padding-inline-start: var(--space-3);
+    color: var(--ink-2);
+  }
+
+  input[type='checkbox'] {
+    display: inline-block;
+    vertical-align: -0.15em;
+    margin-inline-end: 0.35em;
+  }
+
+  li:has(> input[type='checkbox']) {
+    list-style: none;
+    margin-inline-start: -1.3em;
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "nabakan-web",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./jsconfig.json"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "5",
+    "svelte": "5",
+    "svelte-check": "^4.7.9",
+    "typescript": "5",
+    "vite": "6"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "dompurify": "^3.5.1",
+    "marked": "^18.4.0"
+  }
+}

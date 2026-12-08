@@ -1,0 +1,90 @@
+/*
+  Palette
+  - paper / surface: a cool, slightly blue workbench grey; cards sit on it like index cards
+  - ink: blue-black text
+  - agent: indigo, marks everything the agent did
+  - you: marigold, marks everything that needs the human (the one loud colour in the UI)
+  - changes: rose, review feedback that still has to be addressed
+  - done: muted green, finished work
+  Each column gets a faint tint of the colour that belongs to its state.
+*/
+:root {
+  color-scheme: light dark;
+
+  --paper: light-dark(oklch(95.2% 0.006 245), oklch(18% 0.01 250));
+  --surface: light-dark(oklch(99.4% 0.002 245), oklch(22.5% 0.012 250));
+  --surface-2: light-dark(oklch(97% 0.005 245), oklch(25.5% 0.013 250));
+  --surface-3: light-dark(oklch(92.5% 0.008 245), oklch(30% 0.014 250));
+  --line: light-dark(oklch(89% 0.008 245), oklch(31% 0.013 250));
+  --line-strong: light-dark(oklch(81% 0.011 245), oklch(40% 0.015 250));
+
+  --ink: light-dark(oklch(26% 0.022 258), oklch(91% 0.007 245));
+  --ink-2: light-dark(oklch(47% 0.019 255), oklch(72% 0.012 248));
+  --ink-3: light-dark(oklch(62% 0.014 252), oklch(58% 0.012 250));
+
+  --agent: light-dark(oklch(53% 0.13 277), oklch(75% 0.1 277));
+  --agent-soft: light-dark(oklch(95.5% 0.022 277), oklch(28% 0.04 277));
+
+  --you: light-dark(oklch(84% 0.13 86), oklch(82% 0.12 86));
+  --you-strong: light-dark(oklch(64% 0.13 72), oklch(84% 0.12 86));
+  --you-soft: light-dark(oklch(96.8% 0.035 90), oklch(25% 0.03 82));
+  --you-ink: oklch(30% 0.055 68);
+
+  --changes: light-dark(oklch(55% 0.15 8), oklch(74% 0.12 8));
+  --changes-soft: light-dark(oklch(96.3% 0.02 8), oklch(28% 0.045 8));
+
+  --done: light-dark(oklch(54% 0.09 160), oklch(76% 0.09 160));
+  --done-soft: light-dark(oklch(96% 0.022 160), oklch(27% 0.03 160));
+
+  /* Column tints: barely there, just enough to tell the states apart. */
+  --col-backlog: light-dark(oklch(93.3% 0.004 245), oklch(20.5% 0.008 250));
+  --col-todo: light-dark(oklch(93.6% 0.014 240), oklch(21% 0.016 245));
+  --col-in-progress: light-dark(oklch(94% 0.02 277), oklch(21.5% 0.022 277));
+  --col-accepting: light-dark(oklch(95.5% 0.035 90), oklch(22.5% 0.025 82));
+  --col-finished: light-dark(oklch(94.5% 0.016 160), oklch(21% 0.016 160));
+
+  --focus: var(--agent);
+
+  --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-code: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, monospace;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+
+  --step--2: 0.75rem;
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.0625rem;
+  --step-2: 1.3125rem;
+  --step-3: 1.625rem;
+  --step-4: 2.125rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Radii follow hierarchy: small chips are round, cards are crisp, overlays are soft. */
+  --radius-card: 6px;
+  --radius-control: 6px;
+  --radius-overlay: 10px;
+  --radius-pill: 999px;
+
+  /* One elevation for everything that sits on the board, one for things floating above it. */
+  --shadow-card: 0 1px 2px light-dark(oklch(40% 0.03 255 / 0.06), oklch(0% 0 0 / 0.3));
+  --shadow-overlay: 0 16px 40px -12px light-dark(oklch(30% 0.04 255 / 0.28), oklch(0% 0 0 / 0.65));
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

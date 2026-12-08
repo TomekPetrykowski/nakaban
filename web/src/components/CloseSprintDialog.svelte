@@ -156,7 +156,7 @@
   .cards {
     list-style: none;
     padding: 0;
-    border: 1px solid var(--line);
+    border: var(--border) solid var(--line);
     border-radius: var(--radius-control);
 
     li {

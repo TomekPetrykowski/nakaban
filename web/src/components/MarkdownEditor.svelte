@@ -12,10 +12,21 @@
    *   rows?: number,
    *   label: string,
    *   autofocus?: boolean,
-   *   onkeydown?: (e: KeyboardEvent) => void,
+   *   onsubmit?: () => void,
+   *   action?: string,
    * }}
    */
-  let { value = $bindable(''), card, placeholder = '', rows = 4, label, autofocus = false, onkeydown } = $props()
+  let { value = $bindable(''), card, placeholder = '', rows = 4, label, autofocus = false, onsubmit, action = 'send' } = $props()
+
+  // Ctrl/Cmd+Enter sends: the given action, or else the surrounding form.
+  function keydown(e) {
+    if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return
+    e.preventDefault()
+    if (onsubmit) onsubmit()
+    else /** @type {HTMLElement} */ (e.currentTarget).closest('form')?.requestSubmit()
+  }
+
+  const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ Enter' : 'Ctrl Enter'
 
   let tab = $state('write')
   let textarea = $state()
@@ -97,13 +108,13 @@
       ondrop={drop}
       ondragover={dragover}
       ondragleave={() => (dragOver = false)}
-      {onkeydown}
+      onkeydown={keydown}
     ></textarea>
     <p class="help">
       {#if uploading}
         Uploading {uploading} {uploading === 1 ? 'image' : 'images'}…
       {:else}
-        Markdown. Paste or drop images.
+        Markdown. Paste or drop images. <kbd>{shortcut}</kbd> to {action}.
       {/if}
     </p>
   {:else}
@@ -115,14 +126,14 @@
 
 <style>
   .editor {
-    border: 1px solid var(--line-strong);
+    border: var(--border) solid var(--line-strong);
     border-radius: var(--radius-control);
     background: var(--surface);
     overflow: hidden;
 
     &:focus-within {
       border-color: var(--focus);
-      box-shadow: 0 0 0 1px var(--focus);
+      box-shadow: 0 0 0 var(--border) var(--focus);
     }
 
     &.drag-over {

@@ -56,7 +56,7 @@
           label="Reply"
           placeholder="Reply to this comment"
           autofocus
-          onkeydown={(e) => (e.metaKey || e.ctrlKey) && e.key === 'Enter' && send()}
+          onsubmit={send}
         />
         <div class="row">
           <button class="btn ghost" onclick={() => ((replying = false), (reply = ''))}>Cancel</button>
@@ -83,7 +83,7 @@
 
 <style>
   .thread {
-    border: 1px solid var(--line);
+    border: var(--border) solid var(--line);
     border-inline-start: 3px solid var(--changes);
     border-radius: var(--radius-control);
     background: var(--surface);

@@ -152,7 +152,7 @@
   .box {
     padding: var(--space-3);
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: var(--border) solid var(--line);
     border-radius: var(--radius-control);
   }
 

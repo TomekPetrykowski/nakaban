@@ -38,7 +38,7 @@ code, kbd, pre {
 
 input:not([type='checkbox'], [type='radio']), textarea, select {
   background: var(--surface);
-  border: 1px solid var(--line-strong);
+  border: var(--border) solid var(--line-strong);
   border-radius: var(--radius-control);
   padding: 0.45rem 0.6rem;
   inline-size: 100%;

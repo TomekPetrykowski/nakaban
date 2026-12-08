@@ -61,7 +61,7 @@
     max-block-size: min(32rem, calc(100dvh - 5rem));
     padding: 0;
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: var(--border) solid var(--line);
     border-radius: var(--radius-overlay);
     box-shadow: var(--shadow-overlay);
     overflow: auto;
@@ -75,7 +75,7 @@
     }
 
     &.dashed {
-      border: 1px dashed color-mix(in oklch, var(--agent) 55%, transparent);
+      border: var(--border) dashed color-mix(in oklch, var(--agent) 55%, transparent);
     }
   }
 

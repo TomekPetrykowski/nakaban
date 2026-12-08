@@ -3,6 +3,8 @@
   import BoardPage from './components/BoardPage.svelte'
   import Toasts from './components/Toasts.svelte'
   import Lightbox from './components/Lightbox.svelte'
+  import ShortcutsDialog from './components/ShortcutsDialog.svelte'
+  import { typing } from './lib/keys.js'
   import { route } from './lib/router.svelte.js'
   import { data, waitingCount, connect, loadBoards, loadNotifications } from './lib/store.svelte.js'
 
@@ -10,6 +12,15 @@
   connect()
   loadBoards()
   loadNotifications()
+
+  let shortcuts = $state(false)
+
+  function keydown(e) {
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) {
+      e.preventDefault()
+      shortcuts = true
+    }
+  }
 
   // Everything that needs the human, across all boards: shown in the tab title and favicon.
   const waiting = $derived(waitingCount())
@@ -32,5 +43,8 @@
   <BoardsPage />
 {/if}
 
+<svelte:window onkeydown={keydown} />
+
 <Toasts />
 <Lightbox />
+{#if shortcuts}<ShortcutsDialog onClose={() => (shortcuts = false)} />{/if}

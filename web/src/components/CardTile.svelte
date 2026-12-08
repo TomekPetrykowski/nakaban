@@ -102,7 +102,7 @@
     gap: 0.35rem;
     padding: 0.6rem 0.7rem 0.65rem;
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: var(--border) solid var(--line);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
     text-decoration: none;
@@ -133,7 +133,7 @@
 
   .selected {
     border-color: var(--agent);
-    box-shadow: var(--shadow-card), 0 0 0 1px var(--agent);
+    box-shadow: var(--shadow-card), 0 0 0 var(--border) var(--agent);
 
     &:hover {
       border-color: var(--agent);
@@ -178,7 +178,7 @@
     object-fit: cover;
     object-position: top left;
     border-radius: 3px;
-    border: 1px solid var(--line);
+    border: var(--border) solid var(--line);
     background: var(--surface-2);
   }
 
@@ -216,7 +216,7 @@
   .chip.review {
     background: var(--you-soft);
     color: light-dark(var(--you-ink), var(--you));
-    box-shadow: inset 0 0 0 1px var(--you);
+    box-shadow: inset 0 0 0 var(--border) var(--you);
   }
 
   .progress {

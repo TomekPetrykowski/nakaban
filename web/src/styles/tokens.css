@@ -1,49 +1,81 @@
 /*
-  Palette
-  - paper / surface: a cool, slightly blue workbench grey; cards sit on it like index cards
-  - ink: blue-black text
-  - agent: indigo, marks everything the agent did
-  - you: marigold, marks everything that needs the human (the one loud colour in the UI)
-  - changes: rose, review feedback that still has to be addressed
-  - done: muted green, finished work
+  Palette: Catppuccin (https://catppuccin.com/palette) — Latte for the light theme, Frappé
+  for the dark one. --ctp-* hold the raw flavour colours; the UI tokens below are built from
+  them, so components never use a Catppuccin name directly.
+
+  - paper / surface: mantle under the board, base for cards and panels
+  - ink: text, subtext, overlay
+  - agent: mauve, marks everything the agent did
+  - you: yellow, marks everything that needs the human (the one loud colour in the UI)
+  - changes: red, review feedback that still has to be addressed
+  - done: green, finished work
   Each column gets a faint tint of the colour that belongs to its state.
 */
 :root {
   color-scheme: light dark;
 
-  --paper: light-dark(oklch(95.2% 0.006 245), oklch(18% 0.01 250));
-  --surface: light-dark(oklch(99.4% 0.002 245), oklch(22.5% 0.012 250));
-  --surface-2: light-dark(oklch(97% 0.005 245), oklch(25.5% 0.013 250));
-  --surface-3: light-dark(oklch(92.5% 0.008 245), oklch(30% 0.014 250));
-  --line: light-dark(oklch(89% 0.008 245), oklch(31% 0.013 250));
-  --line-strong: light-dark(oklch(81% 0.011 245), oklch(40% 0.015 250));
+  --ctp-text: light-dark(#4c4f69, #c6d0f5);
+  --ctp-subtext1: light-dark(#5c5f77, #b5bfe2);
+  --ctp-subtext0: light-dark(#6c6f85, #a5adce);
+  --ctp-overlay2: light-dark(#7c7f93, #949cbb);
+  --ctp-overlay1: light-dark(#8c8fa1, #838ba7);
+  --ctp-overlay0: light-dark(#9ca0b0, #737994);
+  --ctp-surface2: light-dark(#acb0be, #626880);
+  --ctp-surface1: light-dark(#bcc0cc, #51576d);
+  --ctp-surface0: light-dark(#ccd0da, #414559);
+  --ctp-base: light-dark(#eff1f5, #303446);
+  --ctp-mantle: light-dark(#e6e9ef, #292c3c);
+  --ctp-crust: light-dark(#dce0e8, #232634);
 
-  --ink: light-dark(oklch(26% 0.022 258), oklch(91% 0.007 245));
-  --ink-2: light-dark(oklch(47% 0.019 255), oklch(72% 0.012 248));
-  --ink-3: light-dark(oklch(62% 0.014 252), oklch(58% 0.012 250));
+  --ctp-mauve: light-dark(#8839ef, #ca9ee6);
+  --ctp-lavender: light-dark(#7287fd, #babbf1);
+  --ctp-blue: light-dark(#1e66f5, #8caaee);
+  --ctp-sapphire: light-dark(#209fb5, #85c1dc);
+  --ctp-teal: light-dark(#179299, #81c8be);
+  --ctp-green: light-dark(#40a02b, #a6d189);
+  --ctp-yellow: light-dark(#df8e1d, #e5c890);
+  --ctp-peach: light-dark(#fe640b, #ef9f76);
+  --ctp-red: light-dark(#d20f39, #e78284);
 
-  --agent: light-dark(oklch(53% 0.13 277), oklch(75% 0.1 277));
-  --agent-soft: light-dark(oklch(95.5% 0.022 277), oklch(28% 0.04 277));
+  --paper: var(--ctp-mantle);
+  --surface: var(--ctp-base);
+  --surface-2: color-mix(in oklab, var(--ctp-base), var(--ctp-mantle) 55%);
+  /* Chips and inline code: a step darker than base in Latte, a step lighter in Frappé. */
+  --surface-3: light-dark(#d6dae3, #414559);
+  --line: color-mix(in oklab, var(--ctp-surface0), var(--ctp-surface1) 20%);
+  --line-strong: var(--ctp-surface2);
 
-  --you: light-dark(oklch(84% 0.13 86), oklch(82% 0.12 86));
-  --you-strong: light-dark(oklch(64% 0.13 72), oklch(84% 0.12 86));
-  --you-soft: light-dark(oklch(96.8% 0.035 90), oklch(25% 0.03 82));
-  --you-ink: oklch(30% 0.055 68);
+  --ink: var(--ctp-text);
+  --ink-2: var(--ctp-subtext0);
+  --ink-3: var(--ctp-overlay1);
 
-  --changes: light-dark(oklch(55% 0.15 8), oklch(74% 0.12 8));
-  --changes-soft: light-dark(oklch(96.3% 0.02 8), oklch(28% 0.045 8));
+  --agent: var(--ctp-mauve);
+  --agent-soft: color-mix(in oklab, var(--ctp-mauve) 13%, var(--surface));
 
-  --done: light-dark(oklch(54% 0.09 160), oklch(76% 0.09 160));
-  --done-soft: light-dark(oklch(96% 0.022 160), oklch(27% 0.03 160));
+  --you: var(--ctp-yellow);
+  /* Yellow text needs more weight on light backgrounds. */
+  --you-strong: light-dark(color-mix(in oklab, var(--ctp-yellow), var(--ctp-peach) 35%), var(--ctp-yellow));
+  --you-soft: color-mix(in oklab, var(--ctp-yellow) 15%, var(--surface));
+  /* Text on a --you background: Frappé crust reads well on both yellows. */
+  --you-ink: #232634;
+
+  --changes: var(--ctp-red);
+  --changes-soft: color-mix(in oklab, var(--ctp-red) 11%, var(--surface));
+
+  --done: var(--ctp-green);
+  --done-soft: color-mix(in oklab, var(--ctp-green) 13%, var(--surface));
 
   /* Column tints: barely there, just enough to tell the states apart. */
-  --col-backlog: light-dark(oklch(93.3% 0.004 245), oklch(20.5% 0.008 250));
-  --col-todo: light-dark(oklch(93.6% 0.014 240), oklch(21% 0.016 245));
-  --col-in-progress: light-dark(oklch(94% 0.02 277), oklch(21.5% 0.022 277));
-  --col-accepting: light-dark(oklch(95.5% 0.035 90), oklch(22.5% 0.025 82));
-  --col-finished: light-dark(oklch(94.5% 0.016 160), oklch(21% 0.016 160));
+  --col-backlog: color-mix(in oklab, var(--ctp-overlay0) 8%, var(--paper));
+  --col-todo: color-mix(in oklab, var(--ctp-sapphire) 9%, var(--paper));
+  --col-in-progress: color-mix(in oklab, var(--ctp-mauve) 8%, var(--paper));
+  --col-accepting: color-mix(in oklab, var(--ctp-yellow) 11%, var(--paper));
+  --col-finished: color-mix(in oklab, var(--ctp-green) 8%, var(--paper));
 
-  --focus: var(--agent);
+  --focus: var(--ctp-lavender);
+
+  /* Box borders (cards, controls, panels); dividers stay hairlines. */
+  --border: 1.5px;
 
   --font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-code: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, monospace;
@@ -75,8 +107,8 @@
   --radius-pill: 999px;
 
   /* One elevation for everything that sits on the board, one for things floating above it. */
-  --shadow-card: 0 1px 2px light-dark(oklch(40% 0.03 255 / 0.06), oklch(0% 0 0 / 0.3));
-  --shadow-overlay: 0 16px 40px -12px light-dark(oklch(30% 0.04 255 / 0.28), oklch(0% 0 0 / 0.65));
+  --shadow-card: 0 1px 2px light-dark(oklch(40% 0.03 270 / 0.07), oklch(0% 0 0 / 0.3));
+  --shadow-overlay: 0 16px 40px -12px light-dark(oklch(30% 0.04 270 / 0.28), oklch(0% 0 0 / 0.6));
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

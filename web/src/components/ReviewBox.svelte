@@ -84,7 +84,7 @@
     gap: var(--space-3);
     padding: var(--space-4);
     background: var(--you-soft);
-    border: 1px solid color-mix(in oklch, var(--you) 50%, var(--line));
+    border: var(--border) solid color-mix(in oklch, var(--you) 50%, var(--line));
     border-radius: var(--radius-control);
   }
 
@@ -122,7 +122,7 @@
 
     &:has(input:checked) {
       background: var(--surface);
-      box-shadow: inset 0 0 0 1px var(--line-strong);
+      box-shadow: inset 0 0 0 var(--border) var(--line-strong);
     }
 
     input {

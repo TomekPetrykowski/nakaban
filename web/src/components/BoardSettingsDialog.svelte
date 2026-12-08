@@ -109,6 +109,7 @@
 
   section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     justify-items: start;
 
@@ -123,7 +124,7 @@
   }
 
   details {
-    display: grid;
+    min-inline-size: 0;
     gap: var(--space-2);
 
     summary {
@@ -139,10 +140,11 @@
 
   pre {
     background: var(--surface-2);
-    border: 1px solid var(--line);
+    border: var(--border) solid var(--line);
     border-radius: var(--radius-control);
     padding: var(--space-3);
     overflow-x: auto;
+    max-inline-size: 100%;
     font-size: 0.78rem;
   }
 

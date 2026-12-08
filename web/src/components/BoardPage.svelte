@@ -12,17 +12,20 @@
   import CloseSprintDialog from './CloseSprintDialog.svelte'
   import { data, boardBySlug, cardsOf, cardById, moveCard, byPosition, activeSprint, sprintById, loadBoard, loadSprint } from '../lib/store.svelte.js'
   import { STATUSES } from '../lib/format.js'
+  import { moveFocus } from '../lib/keys.js'
 
   /** @type {{ slug: string, cardId: string | null }} */
   let { slug, cardId } = $props()
+
+  let columnsEl = $state()
 
   $effect(() => {
     const s = slug
     untrack(() => loadBoard(s))
   })
 
-  const state = $derived(data.loaded[slug] ?? 'loading')
-  const board = $derived(state === 'ready' ? boardBySlug(slug) : null)
+  const loadState = $derived(data.loaded[slug] ?? 'loading')
+  const board = $derived(loadState === 'ready' ? boardBySlug(slug) : null)
   const active = $derived(activeSprint(board))
 
   /** A closed sprint picked from the sprint menu, or null for the current work. */
@@ -61,7 +64,9 @@
   }
 </script>
 
-{#if state === 'loading'}
+<svelte:window onkeydown={(e) => columnsEl && moveFocus(e, columnsEl)} />
+
+{#if loadState === 'loading'}
   <TopBar />
   <main class="missing" aria-busy="true"></main>
 {:else if !board}
@@ -98,7 +103,7 @@
     </TopBar>
 
     <div class="workspace" class:split={!!cardId}>
-      <div class="columns" style:--count={columns.length}>
+      <div class="columns" style:--count={columns.length} bind:this={columnsEl}>
         {#each columns as col (col.status.id)}
           <Column status={col.status} cards={col.cards} {slug} {matches} {onMove} {readonly} />
         {/each}

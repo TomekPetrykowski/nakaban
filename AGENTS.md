@@ -155,8 +155,15 @@ make docker              # docker build -t nabakan .
 - Menus are `Menu.svelte` (a modal `<dialog>` with a transparent backdrop), so a click outside
   only closes the menu. Do not use `popover` for menus. Buttons inside forms that do not
   submit must have `type="button"`.
-- Visual rules: cards have a 1px border plus the single `--shadow-card`; weights come from
-  `--weight-regular|medium|strong`, never raw numbers.
+- Visual rules: boxes (cards, controls, panels) use `border: var(--border) solid …` plus the
+  single `--shadow-card`; weights come from `--weight-regular|medium|strong`, never raw numbers.
+  Colours come only from the tokens in `styles/tokens.css`, which are built from the Catppuccin
+  `--ctp-*` palette (Latte light, Frappé dark). "Needs you" is yellow, the agent is mauve.
+- Wide content must never widen its container: grids that hold markdown or code use
+  `grid-template-columns: minmax(0, 1fr)`, and markdown code blocks have `contain: inline-size`.
+- Keyboard: arrows move between cards (`lib/keys.js`), Enter opens, Esc closes the panel,
+  Ctrl/Cmd+Enter submits any `MarkdownEditor` (its `onsubmit`, or else the surrounding form),
+  `?` lists the shortcuts (`ShortcutsDialog.svelte`); keep that list in sync.
 
 ## User rules
 

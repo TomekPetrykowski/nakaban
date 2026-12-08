@@ -39,7 +39,7 @@
 
 <style>
   .snippet {
-    border: 1px solid var(--line);
+    border: var(--border) solid var(--line);
     border-radius: var(--radius-control);
     overflow: hidden;
     background: var(--surface-2);

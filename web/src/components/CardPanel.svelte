@@ -1,4 +1,5 @@
 <script>
+  import { focusCard } from '../lib/keys.js'
   import Icon from './Icon.svelte'
   import Markdown from './Markdown.svelte'
   import MarkdownEditor from './MarkdownEditor.svelte'
@@ -37,6 +38,7 @@
 
   function close() {
     go(boardHref(slug).slice(1))
+    focusCard(id)
   }
 
   function saveTitle() {
@@ -141,7 +143,7 @@
           {/if}
         </div>
         {#if editingDescription}
-          <MarkdownEditor bind:value={draft} {card} rows={8} label="Description" placeholder="What needs to be done, and how you will know it is done." autofocus />
+          <MarkdownEditor bind:value={draft} {card} rows={8} label="Description" placeholder="What needs to be done, and how you will know it is done." autofocus onsubmit={saveDescription} action="save" />
           <div class="row-end">
             <button class="btn ghost" onclick={() => (editingDescription = false)}>Cancel</button>
             <button class="btn primary" onclick={saveDescription}>Save</button>
@@ -312,6 +314,8 @@
     flex: 1;
     overflow-y: auto;
     display: grid;
+    /* minmax(0, …): wide code scrolls inside its block instead of widening the panel. */
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--space-5);
     padding: var(--space-5) var(--space-5) var(--space-7);
@@ -323,6 +327,7 @@
 
   section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     min-inline-size: 0;
   }
@@ -404,7 +409,7 @@
       cursor: zoom-in;
       border-radius: var(--radius-control);
       overflow: hidden;
-      border: 1px solid var(--line);
+      border: var(--border) solid var(--line);
       background: var(--surface);
     }
 

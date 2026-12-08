@@ -160,7 +160,7 @@
   [data-kind='review'] .kind-icon {
     background: var(--you-soft);
     color: var(--you-strong);
-    box-shadow: inset 0 0 0 1px var(--you);
+    box-shadow: inset 0 0 0 var(--border) var(--you);
   }
 
   [data-kind='reply'] .kind-icon,

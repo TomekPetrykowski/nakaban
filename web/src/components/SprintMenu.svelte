@@ -143,7 +143,7 @@
     gap: 0.4rem;
     padding: 0.3rem 0.55rem;
     border-radius: var(--radius-control);
-    border: 1px solid var(--line);
+    border: var(--border) solid var(--line);
     background: var(--surface-2);
     font-size: var(--step--1);
     color: var(--ink-2);

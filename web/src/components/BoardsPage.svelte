@@ -130,7 +130,7 @@
     row-gap: var(--space-1);
     padding: var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: var(--border) solid var(--line);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
     text-decoration: none;
@@ -222,7 +222,7 @@
   .you-outline {
     background: var(--you-soft);
     color: light-dark(var(--you-ink), var(--you));
-    box-shadow: inset 0 0 0 1px var(--you);
+    box-shadow: inset 0 0 0 var(--border) var(--you);
   }
 
   .flow {
@@ -292,7 +292,7 @@
     justify-items: start;
     gap: var(--space-4);
     padding: var(--space-6);
-    border: 1px dashed var(--line-strong);
+    border: var(--border) dashed var(--line-strong);
     border-radius: var(--radius-overlay);
     max-inline-size: 40rem;
   }

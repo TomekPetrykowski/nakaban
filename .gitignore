@@ -8,7 +8,7 @@
 *.db
 *.db-wal
 *.db-shm
-/.nabakan/
+/.nakaban/
 
 # Editors and local tool settings
 /.idea/

@@ -14,8 +14,8 @@ import (
 	"strconv"
 	"strings"
 
-	"nabakan/internal/service"
-	"nabakan/internal/workflow"
+	"nakaban/internal/service"
+	"nakaban/internal/workflow"
 )
 
 const actor = workflow.User

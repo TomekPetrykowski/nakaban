@@ -1,12 +1,12 @@
 ---
 name: plan
-description: Turn a goal, a discussion or a spec into proposed cards on the nabakan board (backlog), each with a clear description and a checklist. Use when the user asks to plan work, break a task down, or "put it on the board".
+description: Turn a goal, a discussion or a spec into proposed cards on the nakaban board (backlog), each with a clear description and a checklist. Use when the user asks to plan work, break a task down, or "put it on the board".
 argument-hint: "[what to plan]"
 ---
 
-# Plan work on the nabakan board
+# Plan work on the nakaban board
 
-The board's MCP tools come from the `nabakan` server configured for this repository. If they
+The board's MCP tools come from the `nakaban` server configured for this repository. If they
 are missing, tell the user to connect the board (Board settings → Connect an agent) and stop.
 
 1. Call `board_overview` to see the active sprint, its goal and what is already on the board.

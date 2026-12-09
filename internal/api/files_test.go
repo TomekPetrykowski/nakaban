@@ -15,10 +15,10 @@ import (
 	"strings"
 	"testing"
 
-	"nabakan/internal/events"
-	"nabakan/internal/service"
-	"nabakan/internal/store"
-	"nabakan/internal/workflow"
+	"nakaban/internal/events"
+	"nakaban/internal/service"
+	"nakaban/internal/store"
+	"nakaban/internal/workflow"
 )
 
 func TestUpload(t *testing.T) {

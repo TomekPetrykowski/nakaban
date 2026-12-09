@@ -3,14 +3,14 @@ package service
 import (
 	"testing"
 
-	"nabakan/internal/store"
+	"nakaban/internal/store"
 )
 
 func TestReviewFlow(t *testing.T) {
 	s, ctx := setup(t)
 	mc := must[*store.Card](t)
 
-	mc(s.CreateCard(ctx, user, "nabakan", CardInput{Title: "Login page", Status: "todo"}))
+	mc(s.CreateCard(ctx, user, "nakaban", CardInput{Title: "Login page", Status: "todo"}))
 	mc(s.MoveCard(ctx, agent, "AK-1", "in-progress", ""))
 
 	// Reviews exist only in accepting.
@@ -85,7 +85,7 @@ func TestReviewFlow(t *testing.T) {
 func TestRequestChanges(t *testing.T) {
 	s, ctx := setup(t)
 	mc := must[*store.Card](t)
-	mc(s.CreateCard(ctx, user, "nabakan", CardInput{Title: "x", Status: "in-progress"}))
+	mc(s.CreateCard(ctx, user, "nakaban", CardInput{Title: "x", Status: "in-progress"}))
 	mc(s.MoveCard(ctx, user, "AK-1", "accepting", ""))
 	c := mc(s.SubmitReview(ctx, user, "AK-1", ReviewInput{Verdict: "request_changes", Comments: []string{"Add tests"}}))
 	if c.Status != "in-progress" || c.ReviewState != "changes_requested" || c.OpenThreads != 1 {
@@ -98,7 +98,7 @@ func TestRequestChanges(t *testing.T) {
 
 func TestCreateInAccepting(t *testing.T) {
 	s, ctx := setup(t)
-	c := must[*store.Card](t)(s.CreateCard(ctx, user, "nabakan", CardInput{Title: "x", Status: "accepting"}))
+	c := must[*store.Card](t)(s.CreateCard(ctx, user, "nakaban", CardInput{Title: "x", Status: "accepting"}))
 	if c.ReviewRound != 1 || c.ReviewState != "pending" || len(c.Timeline) != 1 || c.Timeline[0].Type != "submission" {
 		t.Fatalf("created in accepting: round %d, timeline %+v", c.ReviewRound, c.Timeline)
 	}
@@ -107,7 +107,7 @@ func TestCreateInAccepting(t *testing.T) {
 func TestQuestions(t *testing.T) {
 	s, ctx := setup(t)
 	mc := must[*store.Card](t)
-	mc(s.CreateCard(ctx, agent, "nabakan", CardInput{Title: "Backups"}))
+	mc(s.CreateCard(ctx, agent, "nakaban", CardInput{Title: "Backups"}))
 
 	// The agent asks on a card still in the backlog.
 	c, qid, err := s.AskQuestion(ctx, agent, "AK-1", "Which bucket should I use?")

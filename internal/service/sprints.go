@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"nabakan/internal/store"
-	"nabakan/internal/workflow"
+	"nakaban/internal/store"
+	"nakaban/internal/workflow"
 )
 
 // SprintInput starts or edits a sprint. Dates are YYYY-MM-DD or empty.

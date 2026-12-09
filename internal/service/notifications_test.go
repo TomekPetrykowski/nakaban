@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"nabakan/internal/store"
+	"nakaban/internal/store"
 )
 
 func TestNotifications(t *testing.T) {
@@ -15,12 +15,12 @@ func TestNotifications(t *testing.T) {
 	}
 
 	// The user's own actions never notify.
-	mc(s.CreateCard(ctx, user, "nabakan", CardInput{Title: "by user", Status: "todo"})) // AK-1
+	mc(s.CreateCard(ctx, user, "nakaban", CardInput{Title: "by user", Status: "todo"})) // AK-1
 	if n := list(false); len(n) != 0 {
 		t.Fatalf("user action notified: %+v", n[0])
 	}
 
-	mc(s.CreateCard(ctx, agent, "nabakan", CardInput{Title: "by agent"})) // AK-2
+	mc(s.CreateCard(ctx, agent, "nakaban", CardInput{Title: "by agent"})) // AK-2
 	mc(s.MoveCard(ctx, agent, "AK-1", "in-progress", ""))
 	mc(s.SetAttention(ctx, agent, "AK-1", "Which   provider?"))
 	mc(s.SetAttention(ctx, agent, "AK-1", "Still waiting")) // same wait: no second notification
@@ -37,7 +37,7 @@ func TestNotifications(t *testing.T) {
 	if kinds != "created attention review taken-back reply " {
 		t.Fatalf("kinds: %s", kinds)
 	}
-	if got[3].Text != "is waiting for you: Which provider?" || got[3].Card != "AK-1" || got[3].Board != "nabakan" {
+	if got[3].Text != "is waiting for you: Which provider?" || got[3].Card != "AK-1" || got[3].Board != "nakaban" {
 		t.Fatalf("attention notification: %+v", got[3])
 	}
 	if got[1].Text != "was taken back by the agent to address 1 review comment" {
@@ -64,17 +64,17 @@ func TestHooks(t *testing.T) {
 	mc := must[*store.Card](t)
 
 	// Nothing in progress: the hook is a quiet no-op.
-	if c, err := s.HookAttention(ctx, "nabakan", ""); err != nil || c != nil {
+	if c, err := s.HookAttention(ctx, "nakaban", ""); err != nil || c != nil {
 		t.Fatalf("no work: %v %v", c, err)
 	}
 	_, err := s.HookAttention(ctx, "nope", "")
 	wantKind(t, err, NotFound)
 
-	mc(s.CreateCard(ctx, user, "nabakan", CardInput{Title: "older", Status: "in-progress"}))
-	mc(s.CreateCard(ctx, user, "nabakan", CardInput{Title: "newer", Status: "in-progress"}))
+	mc(s.CreateCard(ctx, user, "nakaban", CardInput{Title: "older", Status: "in-progress"}))
+	mc(s.CreateCard(ctx, user, "nakaban", CardInput{Title: "newer", Status: "in-progress"}))
 	mc(s.UpdateCard(ctx, user, "AK-2", CardPatch{Title: ptr("newest change")}))
 
-	c, err := s.HookAttention(ctx, "nabakan", "")
+	c, err := s.HookAttention(ctx, "nakaban", "")
 	if err != nil || c == nil || c.Ref != "AK-2" || c.Attention.Message != DefaultHookMessage {
 		t.Fatalf("hook picked %+v, %v", c, err)
 	}
@@ -82,7 +82,7 @@ func TestHooks(t *testing.T) {
 		t.Fatalf("hook notification: %+v", n)
 	}
 
-	n, err := s.HookClear(ctx, "nabakan")
+	n, err := s.HookClear(ctx, "nakaban")
 	if err != nil || n != 1 {
 		t.Fatalf("clear: %d %v", n, err)
 	}

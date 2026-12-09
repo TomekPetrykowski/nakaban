@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	"nabakan/internal/store"
+	"nakaban/internal/store"
 )
 
 // Snapshot is everything about a board, for exports.

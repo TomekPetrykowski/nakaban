@@ -11,11 +11,13 @@ export function openLightbox(src, caption = '') {
 
 // ---------- settings ----------
 
-const SETTINGS_KEY = 'nabakan.settings'
-// Settings saved before the rename to nabakan.
-if (localStorage.getItem(SETTINGS_KEY) === null && localStorage.getItem('akanban.settings') !== null) {
-  localStorage.setItem(SETTINGS_KEY, localStorage.getItem('akanban.settings'))
-  localStorage.removeItem('akanban.settings')
+const SETTINGS_KEY = 'nakaban.settings'
+// Settings saved under the project's earlier names.
+for (const old of ['nabakan.settings', 'akanban.settings']) {
+  if (localStorage.getItem(SETTINGS_KEY) === null && localStorage.getItem(old) !== null) {
+    localStorage.setItem(SETTINGS_KEY, localStorage.getItem(old))
+  }
+  localStorage.removeItem(old)
 }
 
 function loadSettings() {

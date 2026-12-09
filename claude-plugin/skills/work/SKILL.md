@@ -1,12 +1,12 @@
 ---
 name: work
-description: Work through approved cards on the nabakan board — take the next card from todo, keep its checklist current, and submit it for review with a summary. Use when the user says to start working, "take the next card", or names a card to do.
+description: Work through approved cards on the nakaban board — take the next card from todo, keep its checklist current, and submit it for review with a summary. Use when the user says to start working, "take the next card", or names a card to do.
 argument-hint: "[card id, e.g. HL-12]"
 ---
 
 # Work on approved cards
 
-The board's MCP tools come from the `nabakan` server configured for this repository.
+The board's MCP tools come from the `nakaban` server configured for this repository.
 
 1. Pick the card:
    - if the user named one ($ARGUMENTS), call `get_card` on it;

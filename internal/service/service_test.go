@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"nabakan/internal/events"
-	"nabakan/internal/store"
-	"nabakan/internal/workflow"
+	"nakaban/internal/events"
+	"nakaban/internal/store"
+	"nakaban/internal/workflow"
 )
 
 const (
@@ -44,14 +44,14 @@ func wantKind(t *testing.T, err error, k Kind) {
 func setup(t *testing.T) (*Service, context.Context) {
 	s := newService(t)
 	ctx := context.Background()
-	must[*store.Board](t)(s.CreateBoard(ctx, user, BoardInput{Name: "nabakan", Slug: "nabakan", Key: "AK"}))
+	must[*store.Board](t)(s.CreateBoard(ctx, user, BoardInput{Name: "nakaban", Slug: "nakaban", Key: "AK"}))
 	return s, ctx
 }
 
 func TestBoards(t *testing.T) {
 	s, ctx := setup(t)
 
-	_, err := s.CreateBoard(ctx, user, BoardInput{Name: "Other", Slug: "nabakan", Key: "OT"})
+	_, err := s.CreateBoard(ctx, user, BoardInput{Name: "Other", Slug: "nakaban", Key: "OT"})
 	wantKind(t, err, Conflict)
 	_, err = s.CreateBoard(ctx, user, BoardInput{Name: "Other", Slug: "other", Key: "AK"})
 	wantKind(t, err, Conflict)
@@ -61,14 +61,14 @@ func TestBoards(t *testing.T) {
 	wantKind(t, err, Rule)
 
 	list := must[[]BoardSummary](t)(s.ListBoards(ctx))
-	if len(list) != 1 || list[0].Slug != "nabakan" {
+	if len(list) != 1 || list[0].Slug != "nakaban" {
 		t.Fatalf("boards: %+v", list)
 	}
 
-	if err := s.ArchiveBoard(ctx, user, "nabakan"); err != nil {
+	if err := s.ArchiveBoard(ctx, user, "nakaban"); err != nil {
 		t.Fatal(err)
 	}
-	_, err = s.GetBoard(ctx, "nabakan", nil)
+	_, err = s.GetBoard(ctx, "nakaban", nil)
 	wantKind(t, err, NotFound)
 }
 
@@ -77,9 +77,9 @@ func TestCardLifecycle(t *testing.T) {
 	mc := must[*store.Card](t)
 
 	// The agent proposes work in the backlog only.
-	_, err := s.CreateCard(ctx, agent, "nabakan", CardInput{Title: "x", Status: "todo"})
+	_, err := s.CreateCard(ctx, agent, "nakaban", CardInput{Title: "x", Status: "todo"})
 	wantKind(t, err, Rule)
-	c := mc(s.CreateCard(ctx, agent, "nabakan", CardInput{Title: "  SSE   stream ", Checklist: []string{"hub", "", "replay"}}))
+	c := mc(s.CreateCard(ctx, agent, "nakaban", CardInput{Title: "  SSE   stream ", Checklist: []string{"hub", "", "replay"}}))
 	if c.Ref != "AK-1" || c.Title != "SSE stream" || c.Status != "backlog" || c.CreatedBy != "agent" || len(c.Checklist) != 2 {
 		t.Fatalf("created: %+v", c)
 	}
@@ -136,10 +136,10 @@ func TestCardLifecycle(t *testing.T) {
 func TestPositions(t *testing.T) {
 	s, ctx := setup(t)
 	for _, title := range []string{"a", "b", "c"} {
-		must[*store.Card](t)(s.CreateCard(ctx, user, "nabakan", CardInput{Title: title, Status: "todo"}))
+		must[*store.Card](t)(s.CreateCard(ctx, user, "nakaban", CardInput{Title: title, Status: "todo"}))
 	}
 	order := func() string {
-		v := must[*BoardView](t)(s.GetBoard(ctx, "nabakan", nil))
+		v := must[*BoardView](t)(s.GetBoard(ctx, "nakaban", nil))
 		out := ""
 		for _, c := range v.Cards {
 			out += c.Title
@@ -167,15 +167,15 @@ func TestSprints(t *testing.T) {
 	mc := must[*store.Card](t)
 	ms := must[*store.Sprint](t)
 
-	mc(s.CreateCard(ctx, user, "nabakan", CardInput{Title: "in progress before sprints", Status: "in-progress"})) // AK-1
-	mc(s.CreateCard(ctx, user, "nabakan", CardInput{Title: "idea"}))                                              // AK-2
+	mc(s.CreateCard(ctx, user, "nakaban", CardInput{Title: "in progress before sprints", Status: "in-progress"})) // AK-1
+	mc(s.CreateCard(ctx, user, "nakaban", CardInput{Title: "idea"}))                                              // AK-2
 
-	_, err := s.StartSprint(ctx, agent, "nabakan", SprintInput{Name: "S1"})
+	_, err := s.StartSprint(ctx, agent, "nakaban", SprintInput{Name: "S1"})
 	wantKind(t, err, Rule)
-	_, err = s.StartSprint(ctx, user, "nabakan", SprintInput{Name: "S1", StartsOn: "2026-12-10", EndsOn: "2026-12-01"})
+	_, err = s.StartSprint(ctx, user, "nakaban", SprintInput{Name: "S1", StartsOn: "2026-12-10", EndsOn: "2026-12-01"})
 	wantKind(t, err, Invalid)
-	s1 := ms(s.StartSprint(ctx, user, "nabakan", SprintInput{Name: "S1", Goal: "ship it", EndsOn: "2026-12-20"}))
-	_, err = s.StartSprint(ctx, user, "nabakan", SprintInput{Name: "S2"})
+	s1 := ms(s.StartSprint(ctx, user, "nakaban", SprintInput{Name: "S1", Goal: "ship it", EndsOn: "2026-12-20"}))
+	_, err = s.StartSprint(ctx, user, "nakaban", SprintInput{Name: "S2"})
 	wantKind(t, err, Conflict)
 
 	// Existing work joins the sprint; the backlog stays out of it.
@@ -189,7 +189,7 @@ func TestSprints(t *testing.T) {
 	if c := mc(s.MoveCard(ctx, user, "AK-2", "todo", "")); c.SprintID == nil || *c.SprintID != s1.ID {
 		t.Fatal("AK-2 did not join the sprint")
 	}
-	if c := mc(s.CreateCard(ctx, user, "nabakan", CardInput{Title: "done", Status: "finished"})); c.FinishedAt == nil { // AK-3
+	if c := mc(s.CreateCard(ctx, user, "nakaban", CardInput{Title: "done", Status: "finished"})); c.FinishedAt == nil { // AK-3
 		t.Fatal("finishedAt not stored on create")
 	}
 
@@ -214,11 +214,11 @@ func TestSprints(t *testing.T) {
 	}
 
 	// Board view: current work shows backlog + S2; history shows S1 without the backlog.
-	v := must[*BoardView](t)(s.GetBoard(ctx, "nabakan", nil))
+	v := must[*BoardView](t)(s.GetBoard(ctx, "nakaban", nil))
 	if v.Viewing == nil || v.Viewing.ID != s2.ID || len(v.Cards) != 2 || len(v.Sprints) != 2 {
 		t.Fatalf("current view: viewing=%+v cards=%d sprints=%d", v.Viewing, len(v.Cards), len(v.Sprints))
 	}
-	h := must[*BoardView](t)(s.GetBoard(ctx, "nabakan", &s1.ID))
+	h := must[*BoardView](t)(s.GetBoard(ctx, "nakaban", &s1.ID))
 	if len(h.Cards) != 1 || h.Cards[0].Ref != "AK-3" {
 		t.Fatalf("history view: %d cards", len(h.Cards))
 	}
@@ -228,10 +228,10 @@ func TestEventsArePublished(t *testing.T) {
 	s, ctx := setup(t)
 	sub := s.Hub().Subscribe(nil)
 	defer sub.Close()
-	must[*store.Card](t)(s.CreateCard(ctx, user, "nabakan", CardInput{Title: "x"}))
+	must[*store.Card](t)(s.CreateCard(ctx, user, "nakaban", CardInput{Title: "x"}))
 	select {
 	case e := <-sub.C:
-		if e.Type != "card.created" || e.Actor != "user" || e.ID == 0 || e.Board != "nabakan" {
+		if e.Type != "card.created" || e.Actor != "user" || e.ID == 0 || e.Board != "nakaban" {
 			t.Fatalf("event %+v", e)
 		}
 	default:

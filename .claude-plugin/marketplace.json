@@ -1,10 +1,10 @@
 {
-  "name": "nabakan",
-  "description": "Skills that help Claude Code work with a nabakan board.",
+  "name": "nakaban",
+  "description": "Skills that help Claude Code work with a nakaban board.",
   "owner": { "name": "Tomasz Petrykowski", "url": "https://github.com/TomekPetrykowski" },
   "plugins": [
     {
-      "name": "nabakan",
+      "name": "nakaban",
       "source": "./claude-plugin",
       "description": "Plan work as cards, work through approved cards, address reviews and export the board.",
       "category": "productivity"

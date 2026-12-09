@@ -19,16 +19,16 @@ ARG VERSION=dev
 ARG TARGETOS
 ARG TARGETARCH
 # Pure Go (modernc SQLite), so cross-compiling needs no emulation.
-RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/nabakan ./cmd/nabakan \
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/nakaban ./cmd/nakaban \
  && mkdir -p /out/data
 
 FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=go /out/nabakan /nabakan
+COPY --from=go /out/nakaban /nakaban
 # The image runs as nonroot (65532); a new volume copies this directory's owner.
 COPY --from=go --chown=65532:65532 /out/data /data
-ENV NABAKAN_ADDR=:8080 NABAKAN_DATA_DIR=/data
+ENV NAKABAN_ADDR=:8080 NAKABAN_DATA_DIR=/data
 VOLUME /data
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD ["/nabakan", "healthcheck"]
-ENTRYPOINT ["/nabakan"]
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD ["/nakaban", "healthcheck"]
+ENTRYPOINT ["/nakaban"]
 CMD ["serve"]

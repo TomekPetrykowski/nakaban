@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"nabakan/internal/store"
+	"nakaban/internal/store"
 )
 
 // The agent reads plain text: compact, with every id it needs for the next call.

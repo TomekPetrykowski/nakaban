@@ -1,8 +1,8 @@
 // Package export turns a board into a tree of markdown files for the repository:
 //
-//	.nabakan/<slug>/README.md                   overview: sprint, cards per column
-//	.nabakan/<slug>/<status>/<REF>-<title>.md   one file per card, YAML front matter
-//	.nabakan/<slug>/assets/<id>.<ext>           images (zip and CLI exports only)
+//	.nakaban/<slug>/README.md                   overview: sprint, cards per column
+//	.nakaban/<slug>/<status>/<REF>-<title>.md   one file per card, YAML front matter
+//	.nakaban/<slug>/assets/<id>.<ext>           images (zip and CLI exports only)
 //
 // The output depends only on the board's data, never on the time of the export, so an
 // unchanged board produces an unchanged tree and commits stay quiet.
@@ -20,12 +20,12 @@ import (
 	"strconv"
 	"strings"
 
-	"nabakan/internal/service"
-	"nabakan/internal/store"
+	"nakaban/internal/service"
+	"nakaban/internal/store"
 )
 
 // Root is the directory that holds exported boards, relative to the repository root.
-const Root = ".nabakan"
+const Root = ".nakaban"
 
 var statuses = []struct{ id, label string }{
 	{"backlog", "Backlog"},
@@ -151,7 +151,7 @@ func readme(b *store.Board, active *store.Sprint, sprints map[int64]*store.Sprin
 	if b.Description != "" {
 		fmt.Fprintf(&w, "%s\n\n", b.Description)
 	}
-	fmt.Fprintf(&w, "Snapshot of the nabakan board `%s`. The board is the source of truth; this folder is regenerated on export.\n\n", b.Slug)
+	fmt.Fprintf(&w, "Snapshot of the nakaban board `%s`. The board is the source of truth; this folder is regenerated on export.\n\n", b.Slug)
 	if active != nil {
 		fmt.Fprintf(&w, "**Active sprint:** %s", active.Name)
 		if active.StartsOn != nil || active.EndsOn != nil {

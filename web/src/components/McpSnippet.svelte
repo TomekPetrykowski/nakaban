@@ -9,8 +9,8 @@
 
   const url = $derived(`${location.origin}/mcp/b/${slug}`)
   const snippets = $derived({
-    cli: `claude mcp add --transport http nabakan ${url}`,
-    json: JSON.stringify({ mcpServers: { nabakan: { type: 'http', url } } }, null, 2),
+    cli: `claude mcp add --transport http nakaban ${url}`,
+    json: JSON.stringify({ mcpServers: { nakaban: { type: 'http', url } } }, null, 2),
   })
 
   async function copy() {

@@ -6,12 +6,12 @@
 
 ## About the project
 
-**nabakan** is a simple, self-hosted kanban board that bridges an AI agent and a human:
+**nākaban** (ASCII `nakaban`) is a simple, self-hosted kanban board that bridges an AI agent and a human:
 the agent structures its work through MCP, the human monitors progress in the browser
 and reviews results (GitHub-style review: Comment / Request changes / Accept).
 
-The full plan lives in [`docs/PLAN.md`](docs/PLAN.md). It is the reference for scope,
-data model, API and screens. Keep it in sync when decisions change.
+This file is the reference for scope, rules and conventions; the code is the reference for the
+data model and API. User-facing docs: `README.md` (short) and `docs/GUIDE.md` (everything else).
 
 ### Stack
 
@@ -63,15 +63,15 @@ Five fixed states: `backlog`, `todo`, `in-progress`, `accepting`, `finished`.
 ## Architecture
 
 ```
-cmd/nabakan        entrypoint (serve, export, healthcheck)
-internal/config    env config (NABAKAN_ADDR, NABAKAN_DATA_DIR, NABAKAN_PUBLIC_URL, NABAKAN_MAX_UPLOAD_MB)
+cmd/nakaban        entrypoint (serve, export, healthcheck)
+internal/config    env config (NAKABAN_ADDR, NAKABAN_DATA_DIR, NAKABAN_PUBLIC_URL, NAKABAN_MAX_UPLOAD_MB)
 internal/store     SQLite, embedded migrations, repositories
 internal/workflow  state machine + actor rules (pure, table-tested)
 internal/service   domain operations; every mutation emits an event
 internal/events    pub/sub hub for SSE
 internal/api       REST + SSE + /files (thin layer, actor=user)
 internal/mcpserver MCP tools (thin layer, actor=agent), endpoint /mcp/b/{slug}, stateless
-internal/export    .nabakan/ markdown snapshot + zip
+internal/export    .nakaban/ markdown snapshot + zip
 web/               Svelte app
 claude-plugin/     Claude Code plugin with skills (plan, work, address-review, export);
                    listed by .claude-plugin/marketplace.json at the repo root
@@ -94,8 +94,7 @@ claude-plugin/     Claude Code plugin with skills (plan, work, address-review, e
 
 - Communicate with the user in **Polish**. Code, comments, commit messages and UI text
   are in **English**.
-- Work in small steps that follow the stages in `docs/PLAN.md` §8. Each step ends with a
-  working build and passing tests.
+- Work in small steps. Each step ends with a working build and passing tests.
 - Changing a workflow rule requires updating the table-driven test **and** this file in
   the same step.
 - Ask the user before adding any new dependency (Go module or npm package).
@@ -122,23 +121,23 @@ Backend and whole app:
 ```
 make dev                 # Go server on :8080 (proxies the UI to Vite) + Vite dev server (HMR)
 make test                # go vet + go test ./... + svelte-check
-make build               # web build + bin/nabakan with the embedded frontend
-make docker              # docker build -t nabakan .
+make build               # web build + bin/nakaban with the embedded frontend
+make docker              # docker build -t nakaban .
 ```
 
 - `web/dist` must exist for `go build` (`go:embed`); `make` creates a placeholder if needed.
-- `nabakan export -board SLUG -out DIR` writes the `.nabakan/` snapshot (works while the server
+- `nakaban export -board SLUG -out DIR` writes the `.nakaban/` snapshot (works while the server
   runs). Export output must stay deterministic (no export timestamps); its format is pinned by
   `internal/export/testdata/board.golden` (`go test ./internal/export -update` after an
   intended change).
 - Deployment: the project ships only the app image (`Dockerfile`, published to
-  `ghcr.io/<owner>/nabakan` by `.github/workflows/docker.yml` for amd64 and arm64: `edge` from
+  `ghcr.io/<owner>/nakaban` by `.github/workflows/docker.yml` for amd64 and arm64: `edge` from
   main, `latest` and semver from `v*` tags) and a one-service `compose.yaml` that uses it;
   HTTPS comes from the user's own reverse proxy. CI (`.github/workflows/ci.yml`) runs gofmt,
   vet, tests, svelte-check and the web build. The image runs as distroless
   `nonroot`, so `/data` is owned by 65532.
-- Server env: `NABAKAN_ADDR` (`:8080`), `NABAKAN_DATA_DIR` (`data`), `NABAKAN_PUBLIC_URL`,
-  `NABAKAN_MAX_UPLOAD_MB` (10), `NABAKAN_DEV_PROXY` (dev only), `NABAKAN_DEBUG` (request log).
+- Server env: `NAKABAN_ADDR` (`:8080`), `NAKABAN_DATA_DIR` (`data`), `NAKABAN_PUBLIC_URL`,
+  `NAKABAN_MAX_UPLOAD_MB` (10), `NAKABAN_DEV_PROXY` (dev only), `NAKABAN_DEBUG` (request log).
 - REST errors are JSON `{"error": "..."}`: 400 invalid input, 404 not found, 409 conflict,
   422 workflow rule. SSE (`GET /api/events[?board=slug]`) sends `event: change` with
   `{type, actor, board, at, payload}` and replays from `Last-Event-ID`.
@@ -220,3 +219,17 @@ make docker              # docker build -t nabakan .
 - 2026-12-08: Questions outside the review: the agent asks on any card (backlog included) and
   the user answers there, or the user asks the agent. Why: the agent raised questions on backlog
   cards and the user had no way to answer them on the board.
+- 2026-12-09: The project is called **nākaban**: that spelling (with the macron) in the logo, the
+  top bar, the page title, README and UI prose; ASCII **nakaban** everywhere else (binary, Go
+  module, image, env `NAKABAN_*`, MCP server, plugin, `.nakaban/`). Both earlier names keep
+  working (`NABAKAN_*`/`AKANBAN_*` env vars, `nabakan.db`/`akanban.db` renamed on start, saved UI
+  settings). Why: it reads better and sounds like "na kanbanie" (Polish: "on the kanban").
+- 2026-12-09: The README stays short and calm (logo, description, philosophy after Toyota's six
+  kanban rules, install, connecting an agent, license); everything else lives in
+  `docs/GUIDE.md`. Why: the README should feel like kanban itself: order, calm, nothing extra.
+- 2026-12-09: Logo bars are 1.5× wider (7.5 wide, 2.5 apart, 18 high) in fixed colours
+  `#8caaee`, `#e5c890`, `#a6d189` in both themes (`--logo-*`, favicons). The README logo
+  (`docs/logo.svg`) sets `nākaban` in slanted JetBrains Mono; the UI keeps it upright. Why: the
+  user's chosen look for the brand.
+- 2026-12-09: `docs/PLAN.md` was removed; it had served its purpose. Why: the app is built, and
+  AGENTS.md, the code and `docs/GUIDE.md` now carry what it held.

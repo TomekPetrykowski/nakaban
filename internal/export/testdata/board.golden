@@ -1,9 +1,9 @@
-=== .nabakan/nabakan/README.md
-# nabakan
+=== .nakaban/nakaban/README.md
+# nakaban
 
 Kanban for agents | humans
 
-Snapshot of the nabakan board `nabakan`. The board is the source of truth; this folder is regenerated on export.
+Snapshot of the nakaban board `nakaban`. The board is the source of truth; this folder is regenerated on export.
 
 **Active sprint:** Sprint 2 (2026-12-01 – 2026-12-14)
 
@@ -28,7 +28,7 @@ Snapshot of the nabakan board `nabakan`. The board is the source of truth; this 
 | [AK-3](finished/AK-3-sqlite-store.md) | SQLite store |  | Sprint 1 |
 
 
-=== .nabakan/nabakan/backlog/AK-1-idea-dark-mode.md
+=== .nakaban/nakaban/backlog/AK-1-idea-dark-mode.md
 ---
 id: AK-1
 title: "Idea: dark mode"
@@ -45,7 +45,7 @@ created_at: 2026-12-01T10:00:00Z
   - user: Yes, with a toggle.
 
 
-=== .nabakan/nabakan/in-progress/AK-2-login-page-v2.md
+=== .nakaban/nakaban/in-progress/AK-2-login-page-v2.md
 ---
 id: AK-2
 title: "Login page \"v2\""
@@ -84,7 +84,7 @@ Form done.
 
 Agent took the card back for changes (2026-12-04).
 
-=== .nabakan/nabakan/finished/AK-3-sqlite-store.md
+=== .nakaban/nakaban/finished/AK-3-sqlite-store.md
 ---
 id: AK-3
 title: "SQLite store"

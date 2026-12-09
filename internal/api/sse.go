@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"nabakan/internal/store"
+	"nakaban/internal/store"
 )
 
 const (

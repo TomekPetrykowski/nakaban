@@ -47,12 +47,14 @@ with `docker compose up -d`.
 
 ### Binary
 
-One file with the web UI inside, built from a checkout (Go 1.26+, Node 22+):
+One file with the web UI inside, for Linux, macOS and Windows: download it from
+[Releases](https://github.com/TomekPetrykowski/nakaban/releases/latest), unpack and run.
 
 ```sh
-make build
-NAKABAN_DATA_DIR=./data bin/nakaban
+NAKABAN_DATA_DIR=./data ./nakaban
 ```
+
+To build it yourself from a checkout (Go 1.26+, Node 22+): `make build`.
 
 ### Upgrade
 
@@ -64,7 +66,7 @@ docker compose pull && docker compose up -d
 ```
 
 Without compose, `docker pull` the image, `docker rm -f nakaban` and run the same command again.
-For the binary, `git pull`, `make build` and restart it.
+For the binary, download the new release and restart it.
 
 ## Connect an agent
 

@@ -130,12 +130,19 @@ make docker              # docker build -t nakaban .
   runs). Export output must stay deterministic (no export timestamps); its format is pinned by
   `internal/export/testdata/board.golden` (`go test ./internal/export -update` after an
   intended change).
-- Deployment: the project ships only the app image (`Dockerfile`, published to
-  `ghcr.io/<owner>/nakaban` by `.github/workflows/docker.yml` for amd64 and arm64: `edge` from
-  main, `latest` and semver from `v*` tags) and a one-service `compose.yaml` that uses it;
-  HTTPS comes from the user's own reverse proxy. CI (`.github/workflows/ci.yml`) runs gofmt,
-  vet, tests, svelte-check and the web build. The image runs as distroless
-  `nonroot`, so `/data` is owned by 65532.
+- Deployment: the project ships the app image (`Dockerfile`, `ghcr.io/<owner>/nakaban` for
+  amd64 and arm64), release binaries (linux/darwin amd64+arm64, windows amd64) and a
+  one-service `compose.yaml`; HTTPS comes from the user's own reverse proxy. CI
+  (`.github/workflows/ci.yml`) runs gofmt, vet, tests, svelte-check and the web build. The
+  image runs as distroless `nonroot`, so `/data` is owned by 65532.
+- Releases are automatic (`.github/workflows/release.yml`): every push to main that touches
+  `cmd/`, `internal/`, `web/`, `go.mod`, `go.sum`, `Dockerfile` or `.dockerignore` runs CI,
+  builds the image (`X.Y.Z`, `X.Y`, `latest`, `edge`, via the reusable `docker.yml`) and the
+  binaries, then creates the tag `vX.Y.Z` and a GitHub release whose notes are the commits since
+  the previous tag. The version is `VERSION` when it is higher than the last tag, otherwise the
+  last tag's patch + 1. Bump `VERSION` by hand for a minor or major release; never create
+  release tags by hand. The workflow creates the tag itself and calls `docker.yml` directly,
+  because a tag pushed by a workflow does not start other workflows.
 - Server env: `NAKABAN_ADDR` (`:8080`), `NAKABAN_DATA_DIR` (`data`), `NAKABAN_PUBLIC_URL`,
   `NAKABAN_MAX_UPLOAD_MB` (10), `NAKABAN_DEV_PROXY` (dev only), `NAKABAN_DEBUG` (request log).
 - REST errors are JSON `{"error": "..."}`: 400 invalid input, 404 not found, 409 conflict,
@@ -233,3 +240,7 @@ make docker              # docker build -t nakaban .
   user's chosen look for the brand.
 - 2026-12-09: `docs/PLAN.md` was removed; it had served its purpose. Why: the app is built, and
   AGENTS.md, the code and `docs/GUIDE.md` now carry what it held.
+- 2026-12-09: Releases happen on their own: a push to main that changes code or the image gets
+  the next version (patch bump, or `VERSION` when bumped by hand), a Docker image, binaries for
+  Linux, macOS and Windows, and a GitHub release listing the commits. Why: the user does not
+  want to tag and publish by hand.

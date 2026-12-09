@@ -1,0 +1,149 @@
+name: Release
+
+# Every push to main that changes code or the image releases a new version: tests, then the
+# Docker image and binaries, then the tag and a GitHub release whose notes are the commits
+# since the previous tag.
+#
+# The version comes from the VERSION file when it is higher than the last tag (bump it by
+# hand for a minor or major release); otherwise the patch number of the last tag goes up.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cmd/**"
+      - "internal/**"
+      - "web/**"
+      - "go.mod"
+      - "go.sum"
+      - "Dockerfile"
+      - ".dockerignore"
+  workflow_dispatch: # release now, e.g. right after bumping VERSION
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  version:
+    needs: ci
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        name: Choose the version
+        run: |
+          want=$(tr -d '[:space:]' < VERSION)
+          [[ $want =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "VERSION must look like 1.2.3, not '$want'"; exit 1; }
+          last=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)
+          last=${last#v}
+          if [[ -z $last ]]; then
+            version=$want
+          elif [[ $want != "$last" && $(printf '%s\n%s\n' "$last" "$want" | sort -V | tail -n1) == "$want" ]]; then
+            version=$want
+          else
+            IFS=. read -r major minor patch <<< "$last"
+            version=$major.$minor.$((patch + 1))
+          fi
+          echo "last release: ${last:-none}, VERSION: $want, releasing: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  image:
+    needs: version
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  binaries:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build the web UI
+        working-directory: web
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Build the binaries
+        run: |
+          mkdir -p dist
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; do
+            os=${target%/*}; arch=${target#*/}
+            name=nakaban_${VERSION}_${os}_${arch}
+            ext=; [[ $os == windows ]] && ext=.exe
+            mkdir -p "build/$name"
+            CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
+              -ldflags "-s -w -X main.version=$VERSION" -o "build/$name/nakaban$ext" ./cmd/nakaban
+            cp LICENSE README.md "build/$name/"
+            if [[ $os == windows ]]; then
+              (cd build && zip -qr "../dist/$name.zip" "$name")
+            else
+              tar -czf "dist/$name.tar.gz" -C build "$name"
+            fi
+          done
+          (cd dist && sha256sum * > checksums.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binaries
+          path: dist/
+
+  release:
+    needs: [version, image, binaries]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: binaries
+          path: dist
+      - name: Release notes from the commits
+        run: |
+          last=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)
+          range=${last:+$last..}HEAD
+          {
+            echo "## Changes"
+            echo
+            git log --no-merges --pretty='- %s (%h)' "$range"
+            echo
+            echo "## Install"
+            echo
+            echo '```sh'
+            echo "docker pull ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION"
+            echo '```'
+            echo
+            echo "Or download the binary for your system below."
+          } > notes.md
+          cat notes.md
+      - name: Tag and publish the release
+        run: |
+          gh release create "v$VERSION" dist/* \
+            --target "$GITHUB_SHA" \
+            --title "v$VERSION" \
+            --notes-file notes.md

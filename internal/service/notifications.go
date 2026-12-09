@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"nabakan/internal/store"
-	"nabakan/internal/workflow"
+	"nakaban/internal/store"
+	"nakaban/internal/workflow"
 )
 
 const (

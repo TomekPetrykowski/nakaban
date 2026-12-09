@@ -1,4 +1,4 @@
-module nabakan
+module nakaban
 
 go 1.26.0
 

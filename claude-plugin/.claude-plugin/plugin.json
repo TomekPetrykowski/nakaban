@@ -1,10 +1,10 @@
 {
-  "name": "nabakan",
-  "version": "0.1.0",
-  "description": "Plan work as cards, work through approved cards, address reviews and export the board of a nabakan server.",
+  "name": "nakaban",
+  "version": "0.2.0",
+  "description": "Plan work as cards, work through approved cards, address reviews and export the board of a nakaban server.",
   "author": { "name": "Tomasz Petrykowski" },
-  "homepage": "https://github.com/TomekPetrykowski/nabakan",
-  "repository": "https://github.com/TomekPetrykowski/nabakan",
+  "homepage": "https://github.com/TomekPetrykowski/nakaban",
+  "repository": "https://github.com/TomekPetrykowski/nakaban",
   "license": "MIT",
   "keywords": ["kanban", "mcp", "review", "planning"]
 }

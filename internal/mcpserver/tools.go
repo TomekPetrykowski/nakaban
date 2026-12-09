@@ -11,9 +11,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"nabakan/internal/export"
-	"nabakan/internal/service"
-	"nabakan/internal/store"
+	"nakaban/internal/export"
+	"nakaban/internal/service"
+	"nakaban/internal/store"
 )
 
 // Limits for images returned by get_card, so one call stays a reasonable size.
@@ -114,7 +114,7 @@ func (b *board) register(s *mcp.Server) {
 	mcp.AddTool(s, add("attach_image", "Attach an image (e.g. a screenshot) to a card. Returns the markdown to put in the description, summary or a reply.", nil),
 		handler(b, "attach_image", b.attachImage))
 
-	mcp.AddTool(s, add("export_board", "Snapshot the board as markdown files for the repository (.nabakan/<board>/…). Write each returned file as given; it replaces the folder's previous contents.", readOnly),
+	mcp.AddTool(s, add("export_board", "Snapshot the board as markdown files for the repository (.nakaban/<board>/…). Write each returned file as given; it replaces the folder's previous contents.", readOnly),
 		func(ctx context.Context, req *mcp.CallToolRequest, in exportInput) (*mcp.CallToolResult, any, error) {
 			base := ""
 			if req.Extra != nil {
@@ -508,7 +508,7 @@ func (b *board) export(ctx context.Context, in exportInput, base string) (*mcp.C
 	files := export.Build(snap, export.Options{IncludeFinished: finished, BaseURL: base})
 	dir := export.Root + "/" + b.slug
 	var out strings.Builder
-	fmt.Fprintf(&out, "Write these %d files relative to the repository root. First delete %s/ so removed cards disappear. Images stay on the nabakan server and are linked by URL.\n", len(files), dir)
+	fmt.Fprintf(&out, "Write these %d files relative to the repository root. First delete %s/ so removed cards disappear. Images stay on the nakaban server and are linked by URL.\n", len(files), dir)
 	res := text("%s", out.String())
 	for _, f := range files {
 		res.Content = append(res.Content, &mcp.TextContent{Text: "=== " + f.Path + " ===\n" + f.Content})

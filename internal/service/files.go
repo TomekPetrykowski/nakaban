@@ -17,8 +17,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"nabakan/internal/store"
-	"nabakan/internal/workflow"
+	"nakaban/internal/store"
+	"nakaban/internal/workflow"
 )
 
 // Image types accepted for upload, by sniffed MIME type, with their file extension.

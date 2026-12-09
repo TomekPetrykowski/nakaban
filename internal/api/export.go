@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"os"
 
-	"nabakan/internal/export"
+	"nakaban/internal/export"
 )
 
 // exportZip sends the board as a zip of markdown files plus images, ready to unpack in the
@@ -18,7 +18,7 @@ func (s *Server) exportZip(w http.ResponseWriter, r *http.Request) {
 	}
 	files := export.Build(snap, export.Options{IncludeFinished: r.URL.Query().Get("finished") != "0", Assets: true})
 	w.Header().Set("Content-Type", "application/zip")
-	w.Header().Set("Content-Disposition", `attachment; filename="nabakan-`+snap.Board.Slug+`.zip"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="nakaban-`+snap.Board.Slug+`.zip"`)
 	err = export.WriteZip(w, files, func(id int64) (io.ReadCloser, error) {
 		f, err := s.svc.OpenFile(r.Context(), id)
 		if err != nil {

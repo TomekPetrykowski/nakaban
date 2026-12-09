@@ -1,12 +1,12 @@
 ---
 name: address-review
-description: Address the user's review on a nabakan card — take it back from accepting, fix every open comment, reply in each thread and submit again. Use when the user says to fix review comments, "address the review" or "the card has comments".
+description: Address the user's review on a nakaban card — take it back from accepting, fix every open comment, reply in each thread and submit again. Use when the user says to fix review comments, "address the review" or "the card has comments".
 argument-hint: "[card id, e.g. HL-12]"
 ---
 
 # Address review comments
 
-The board's MCP tools come from the `nabakan` server configured for this repository.
+The board's MCP tools come from the `nakaban` server configured for this repository.
 
 1. Find the card: the one the user named ($ARGUMENTS), or call `list_cards` and look for cards
    with open review comments.

@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"nabakan/internal/store"
-	"nabakan/internal/workflow"
+	"nakaban/internal/store"
+	"nakaban/internal/workflow"
 )
 
 // ChecklistPatch edits an item; nil fields stay as they are. Before moves the item in front

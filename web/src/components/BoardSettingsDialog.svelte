@@ -77,8 +77,8 @@
     <section>
       <h3>Snapshot</h3>
       <p class="hint">
-        A zip with a markdown file for every card and the images. Unpack it in the repository root to get <code>.nabakan/{board.slug}/</code>. The agent can do
-        the same with the <code>export_board</code> tool, and <code>nabakan export -board {board.slug}</code> writes it from the server's command line.
+        A zip with a markdown file for every card and the images. Unpack it in the repository root to get <code>.nakaban/{board.slug}/</code>. The agent can do
+        the same with the <code>export_board</code> tool, and <code>nakaban export -board {board.slug}</code> writes it from the server's command line.
       </p>
       <a class="btn" href="/api/boards/{board.slug}/export.zip" download><Icon name="download" size={14} />Download snapshot</a>
     </section>

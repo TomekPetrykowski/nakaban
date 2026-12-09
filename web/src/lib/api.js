@@ -27,7 +27,7 @@ export async function request(method, path, body) {
   try {
     res = await fetch(path, init)
   } catch {
-    throw new ApiError('The server cannot be reached. Check that nabakan is running.', 0)
+    throw new ApiError('The server cannot be reached. Check that nākaban is running.', 0)
   }
   if (res.status === 204) return null
   const text = await res.text()

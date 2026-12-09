@@ -1,9 +1,9 @@
-// Command nabakan is a small kanban board shared by an AI agent (over MCP) and a human (in
+// Command nakaban is a small kanban board shared by an AI agent (over MCP) and a human (in
 // the browser).
 //
-//	nabakan serve                          run the server (default)
-//	nabakan export -board SLUG [-out DIR]  write .nabakan/SLUG/ (markdown + images) into DIR
-//	nabakan healthcheck                    exit 0 when the local server answers /healthz (for Docker)
+//	nakaban serve                          run the server (default)
+//	nakaban export -board SLUG [-out DIR]  write .nakaban/SLUG/ (markdown + images) into DIR
+//	nakaban healthcheck                    exit 0 when the local server answers /healthz (for Docker)
 package main
 
 import (
@@ -21,14 +21,14 @@ import (
 	"syscall"
 	"time"
 
-	"nabakan/internal/api"
-	"nabakan/internal/config"
-	"nabakan/internal/events"
-	"nabakan/internal/export"
-	"nabakan/internal/mcpserver"
-	"nabakan/internal/service"
-	"nabakan/internal/store"
-	"nabakan/web"
+	"nakaban/internal/api"
+	"nakaban/internal/config"
+	"nakaban/internal/events"
+	"nakaban/internal/export"
+	"nakaban/internal/mcpserver"
+	"nakaban/internal/service"
+	"nakaban/internal/store"
+	"nakaban/web"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
@@ -48,13 +48,13 @@ func main() {
 	case "healthcheck":
 		err = healthcheck()
 	case "-h", "--help", "help":
-		fmt.Println("usage: nabakan [serve | export -board SLUG [-out DIR] [-finished=false] | healthcheck]")
+		fmt.Println("usage: nakaban [serve | export -board SLUG [-out DIR] [-finished=false] | healthcheck]")
 		return
 	default:
 		err = fmt.Errorf("unknown command %q; use serve, export or healthcheck", cmd)
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "nabakan:", err)
+		fmt.Fprintln(os.Stderr, "nakaban:", err)
 		os.Exit(1)
 	}
 }
@@ -65,7 +65,7 @@ func serve() error {
 		return err
 	}
 	level := slog.LevelInfo
-	if os.Getenv("NABAKAN_DEBUG") != "" || os.Getenv("AKANBAN_DEBUG") != "" {
+	if os.Getenv("NAKABAN_DEBUG") != "" || os.Getenv("AKANBAN_DEBUG") != "" {
 		level = slog.LevelDebug
 	}
 	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}))
@@ -77,9 +77,9 @@ func serve() error {
 		return fmt.Errorf("create data dir: %w", err)
 	}
 	if moved, err := cfg.MigrateDB(); err != nil {
-		return fmt.Errorf("rename akanban.db to nabakan.db: %w", err)
+		return fmt.Errorf("rename the old database to nakaban.db: %w", err)
 	} else if moved {
-		log.Info("renamed the database from akanban.db to nabakan.db")
+		log.Info("renamed the database of an old project name to nakaban.db")
 	}
 	db, err := store.Open(ctx, cfg.DBPath())
 	if err != nil {
@@ -146,7 +146,7 @@ func healthcheck() error {
 func exportBoard(args []string) error {
 	fs := flag.NewFlagSet("export", flag.ContinueOnError)
 	slug := fs.String("board", "", "board address (slug)")
-	out := fs.String("out", ".", "directory to write .nabakan/<board>/ into")
+	out := fs.String("out", ".", "directory to write .nakaban/<board>/ into")
 	finished := fs.Bool("finished", true, "include finished cards")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -158,13 +158,10 @@ func exportBoard(args []string) error {
 	if err != nil {
 		return err
 	}
-	dbPath := cfg.DBPath()
-	if _, err := os.Stat(dbPath); err != nil {
-		// A server not yet restarted after the rename still uses the old file.
-		dbPath = filepath.Join(cfg.DataDir, "akanban.db")
-		if _, err := os.Stat(dbPath); err != nil {
-			return fmt.Errorf("no database at %s; set NABAKAN_DATA_DIR", cfg.DBPath())
-		}
+	// A server not yet restarted after a rename still uses the old file.
+	dbPath := cfg.ExistingDBPath()
+	if dbPath == "" {
+		return fmt.Errorf("no database at %s; set NAKABAN_DATA_DIR", cfg.DBPath())
 	}
 	ctx := context.Background()
 	db, err := store.Open(ctx, dbPath)

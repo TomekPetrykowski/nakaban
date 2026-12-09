@@ -55,7 +55,7 @@
         {#if !supported}
           <small>This browser does not support notifications.</small>
         {:else if !secure}
-          <small class="warn">Browser notifications need HTTPS. Serve nabakan behind a reverse proxy with HTTPS to turn them on.</small>
+          <small class="warn">Browser notifications need HTTPS. Serve nākaban behind a reverse proxy with HTTPS to turn them on.</small>
         {:else if denied}
           <small class="warn">Notifications are blocked for this site. Allow them in the browser's site settings.</small>
         {:else}

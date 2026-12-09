@@ -1,4 +1,4 @@
--- Initial schema. See docs/PLAN.md §2.
+-- Initial schema.
 
 CREATE TABLE boards (
     id          INTEGER PRIMARY KEY,

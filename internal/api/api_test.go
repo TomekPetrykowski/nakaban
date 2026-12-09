@@ -10,9 +10,9 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"nabakan/internal/events"
-	"nabakan/internal/service"
-	"nabakan/internal/store"
+	"nakaban/internal/events"
+	"nakaban/internal/service"
+	"nakaban/internal/store"
 )
 
 func TestAPI(t *testing.T) {
@@ -43,10 +43,10 @@ func TestAPI(t *testing.T) {
 		status             int
 		contains           string
 	}{
-		{"POST", "/api/boards", `{"name":"nabakan","slug":"nabakan","key":"AK"}`, 201, `"key":"AK"`},
-		{"POST", "/api/boards", `{"name":"x","slug":"nabakan","key":"XX"}`, 409, "already exists"},
+		{"POST", "/api/boards", `{"name":"nakaban","slug":"nakaban","key":"AK"}`, 201, `"key":"AK"`},
+		{"POST", "/api/boards", `{"name":"x","slug":"nakaban","key":"XX"}`, 409, "already exists"},
 		{"POST", "/api/boards", `{"bogus":1}`, 400, "unknown field"},
-		{"POST", "/api/boards/nabakan/cards", `{"title":"First","status":"todo"}`, 201, `"id":"AK-1"`},
+		{"POST", "/api/boards/nakaban/cards", `{"title":"First","status":"todo"}`, 201, `"id":"AK-1"`},
 		{"POST", "/api/cards/AK-1/move", `{"status":"in-progress"}`, 200, `"status":"in-progress"`},
 		{"POST", "/api/cards/AK-1/move", `{"status":"accepting"}`, 200, `"reviewRound":1`},
 		{"POST", "/api/cards/AK-1/move", `{"status":"finished"}`, 422, "review"},
@@ -54,23 +54,23 @@ func TestAPI(t *testing.T) {
 		{"POST", "/api/cards/AK-1/reviews", `{"verdict":"accept"}`, 422, "accepting"},
 		{"POST", "/api/threads/99/resolve", ``, 404, "thread not found"},
 		{"POST", "/api/cards/AK-1/questions", `{"body":"Too late?"}`, 422, "finished"},
-		{"POST", "/api/boards/nabakan/cards", `{"title":"Second"}`, 201, `"id":"AK-2"`},
+		{"POST", "/api/boards/nakaban/cards", `{"title":"Second"}`, 201, `"id":"AK-2"`},
 		{"POST", "/api/cards/AK-2/questions", `{"body":"Scope?"}`, 201, `"openQuestions":1`},
 		{"POST", "/api/threads/1/replies", `{"body":"Narrow."}`, 201, `"replies":[{`},
 		{"POST", "/api/threads/1/resolve", ``, 200, `"openQuestions":0`},
 		{"POST", "/api/cards/AK-1/checklist", `{"items":["a","b"]}`, 201, `"text":"b"`},
-		{"GET", "/api/boards/nabakan", ``, 200, `"cards":[{`},
+		{"GET", "/api/boards/nakaban", ``, 200, `"cards":[{`},
 		{"GET", "/api/cards/AK-9", ``, 404, "not found"},
 		{"GET", "/api/nothing", ``, 404, "no such endpoint"},
-		{"POST", "/api/boards/nabakan/attention", `{"session_id":"x","hook_event_name":"Notification","message":"Claude needs your permission to use Bash"}`, 200, `"card":null`},
-		{"POST", "/api/boards/nabakan/attention", `not json`, 200, `"card":null`},
-		{"DELETE", "/api/boards/nabakan/attention", ``, 200, `"cleared":0`},
+		{"POST", "/api/boards/nakaban/attention", `{"session_id":"x","hook_event_name":"Notification","message":"Claude needs your permission to use Bash"}`, 200, `"card":null`},
+		{"POST", "/api/boards/nakaban/attention", `not json`, 200, `"card":null`},
+		{"DELETE", "/api/boards/nakaban/attention", ``, 200, `"cleared":0`},
 		{"POST", "/api/boards/nope/attention", ``, 404, "board not found"},
 		{"GET", "/api/notifications?unread=1", ``, 200, `[]`},
 		{"POST", "/api/notifications/read-all", ``, 204, ``},
 		{"GET", "/healthz", ``, 200, "ok"},
 		{"GET", "/", ``, 200, "app"},
-		{"GET", "/b/nabakan", ``, 200, "app"},
+		{"GET", "/b/nakaban", ``, 200, "app"},
 	}
 	for _, tt := range tests {
 		status, body := call(tt.method, tt.path, tt.body)

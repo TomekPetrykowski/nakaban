@@ -9,9 +9,9 @@ import (
 	"errors"
 	"fmt"
 
-	"nabakan/internal/events"
-	"nabakan/internal/store"
-	"nabakan/internal/workflow"
+	"nakaban/internal/events"
+	"nakaban/internal/store"
+	"nakaban/internal/workflow"
 )
 
 // Service is the domain layer.

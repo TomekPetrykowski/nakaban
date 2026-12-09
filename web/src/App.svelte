@@ -28,7 +28,7 @@
   $effect(() => {
     const board = route.page === 'board' ? data.boards.find((b) => b.slug === route.slug) : null
     const name = route.card ? `${route.card}` : board ? board.name : 'Boards'
-    document.title = `${waiting ? `(${waiting}) ` : ''}${name} · nabakan`
+    document.title = `${waiting ? `(${waiting}) ` : ''}${name} · nākaban`
 
     const icon = /** @type {HTMLLinkElement} */ (document.getElementById('favicon'))
     if (icon) icon.href = waiting ? '/favicon-dot.svg' : '/favicon.svg'

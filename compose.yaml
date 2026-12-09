@@ -1,18 +1,18 @@
 # docker compose up -d
 # Put your own reverse proxy (with HTTPS) in front; see README.
 services:
-  nabakan:
-    image: ghcr.io/tomekpetrykowski/nabakan:latest
-    restart: unless-stopped
+  nakaban:
+    image: ghcr.io/tomekpetrykowski/nakaban:latest
+    restart: always
     ports:
       - "8080:8080"
     environment:
       # How users reach the server; used for image links in exports. Leave empty to use the
       # address of each request.
-      NABAKAN_PUBLIC_URL: ${NABAKAN_PUBLIC_URL:-}
-      NABAKAN_MAX_UPLOAD_MB: ${NABAKAN_MAX_UPLOAD_MB:-10}
+      NAKABAN_PUBLIC_URL: ${NAKABAN_PUBLIC_URL:-}
+      NAKABAN_MAX_UPLOAD_MB: ${NAKABAN_MAX_UPLOAD_MB:-10}
     volumes:
-      - nabakan-data:/data
+      - nakaban-data:/data
 
 volumes:
-  nabakan-data:
+  nakaban-data:

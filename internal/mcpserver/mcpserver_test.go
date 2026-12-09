@@ -14,12 +14,12 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"nabakan/internal/api"
-	"nabakan/internal/events"
-	"nabakan/internal/mcpserver"
-	"nabakan/internal/service"
-	"nabakan/internal/store"
-	"nabakan/internal/workflow"
+	"nakaban/internal/api"
+	"nakaban/internal/events"
+	"nakaban/internal/mcpserver"
+	"nakaban/internal/service"
+	"nakaban/internal/store"
+	"nakaban/internal/workflow"
 )
 
 // TestAgentWorkflow plays the whole agent ↔ user loop through a real MCP client.
@@ -32,7 +32,7 @@ func TestAgentWorkflow(t *testing.T) {
 	defer db.Close()
 	svc := service.New(db, events.NewHub(), t.TempDir())
 	log := slog.New(slog.DiscardHandler)
-	for _, b := range []service.BoardInput{{Name: "nabakan", Slug: "nabakan", Key: "AK"}, {Name: "other", Slug: "other", Key: "OT"}} {
+	for _, b := range []service.BoardInput{{Name: "nakaban", Slug: "nakaban", Key: "AK"}, {Name: "other", Slug: "other", Key: "OT"}} {
 		if _, err := svc.CreateBoard(ctx, workflow.User, b); err != nil {
 			t.Fatal(err)
 		}
@@ -44,7 +44,7 @@ func TestAgentWorkflow(t *testing.T) {
 	defer srv.Close()
 
 	client := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil)
-	session, err := client.Connect(ctx, &mcp.StreamableClientTransport{Endpoint: srv.URL + "/mcp/b/nabakan"}, nil)
+	session, err := client.Connect(ctx, &mcp.StreamableClientTransport{Endpoint: srv.URL + "/mcp/b/nakaban"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,7 +151,7 @@ func TestAgentWorkflow(t *testing.T) {
 	call("ask_question", map[string]any{"card": "AK-1", "question": "Late?"}, false, "finished")
 
 	// The export links images to the server the agent reached.
-	call("export_board", nil, true, "=== .nabakan/nabakan/finished/AK-1-login-page.md")
+	call("export_board", nil, true, "=== .nakaban/nakaban/finished/AK-1-login-page.md")
 	call("export_board", map[string]any{"include_finished": false}, true, "Write these 2 files")
 	call("export_board", nil, true, "]("+srv.URL+"/files/1)")
 

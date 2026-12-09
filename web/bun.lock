@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "nabakan-web",
+      "name": "nakaban-web",
       "dependencies": {
         "dompurify": "^3.5.1",
         "marked": "^18.4.0",

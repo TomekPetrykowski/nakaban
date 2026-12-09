@@ -4,7 +4,7 @@ package events
 import (
 	"sync"
 
-	"nabakan/internal/store"
+	"nakaban/internal/store"
 )
 
 // Hub delivers published events to subscribers. Slow subscribers lose events instead of

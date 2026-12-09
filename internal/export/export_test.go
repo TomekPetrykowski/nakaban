@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"nabakan/internal/service"
-	"nabakan/internal/store"
+	"nakaban/internal/service"
+	"nakaban/internal/store"
 )
 
 var update = flag.Bool("update", false, "rewrite the golden files")
@@ -23,7 +23,7 @@ func snapshot() *service.Snapshot {
 	sp := &store.Sprint{ID: 2, Name: "Sprint 2", Goal: "Wire the UI to the backend", StartsOn: ptr("2026-12-01"), EndsOn: ptr("2026-12-14"), Status: "active"}
 	img := store.Attachment{ID: 7, Name: "form.png", Mime: "image/png", Width: 4, Height: 4}
 	return &service.Snapshot{
-		Board:   &store.Board{Slug: "nabakan", Name: "nabakan", Key: "AK", Description: "Kanban for agents | humans"},
+		Board:   &store.Board{Slug: "nakaban", Name: "nakaban", Key: "AK", Description: "Kanban for agents | humans"},
 		Sprints: []*store.Sprint{{ID: 1, Name: "Sprint 1", Status: "closed"}, sp},
 		Cards: []*store.Card{
 			{Ref: "AK-1", Title: "Idea: dark mode", Status: "backlog", CreatedBy: "agent", CreatedAt: "2026-12-01T10:00:00Z",
@@ -81,7 +81,7 @@ func TestOptions(t *testing.T) {
 	}
 
 	files = Build(snapshot(), Options{IncludeFinished: true, Assets: true})
-	if !strings.Contains(paths(files), ".nabakan/nabakan/assets/7.png") {
+	if !strings.Contains(paths(files), ".nakaban/nakaban/assets/7.png") {
 		t.Fatalf("asset missing: %s", paths(files))
 	}
 	for _, f := range files {
@@ -104,7 +104,7 @@ func TestOptions(t *testing.T) {
 
 	// Writing into a directory replaces the board's old folder.
 	dir := t.TempDir()
-	stale := filepath.Join(dir, ".nabakan", "nabakan", "todo", "AK-9-gone.md")
+	stale := filepath.Join(dir, ".nakaban", "nakaban", "todo", "AK-9-gone.md")
 	os.MkdirAll(filepath.Dir(stale), 0o755)
 	os.WriteFile(stale, []byte("old"), 0o644)
 	if err := WriteDir(dir, files, func(int64) (io.ReadCloser, error) { return io.NopCloser(strings.NewReader("PNG")), nil }); err != nil {
@@ -113,7 +113,7 @@ func TestOptions(t *testing.T) {
 	if _, err := os.Stat(stale); !os.IsNotExist(err) {
 		t.Fatal("stale card file survived")
 	}
-	if b, _ := os.ReadFile(filepath.Join(dir, ".nabakan", "nabakan", "assets", "7.png")); string(b) != "PNG" {
+	if b, _ := os.ReadFile(filepath.Join(dir, ".nakaban", "nakaban", "assets", "7.png")); string(b) != "PNG" {
 		t.Fatal("asset not written")
 	}
 }

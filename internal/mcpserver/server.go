@@ -14,8 +14,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"nabakan/internal/service"
-	"nabakan/internal/workflow"
+	"nakaban/internal/service"
+	"nakaban/internal/workflow"
 )
 
 const agent = workflow.Agent
@@ -32,7 +32,7 @@ type Options struct {
 }
 
 // baseHeader carries the server's address to the tools; the handler always overwrites it.
-const baseHeader = "X-Nabakan-Base-Url"
+const baseHeader = "X-Nakaban-Base-Url"
 
 // BaseURL is how the client reached this server, e.g. http://kanban.lan:8080.
 func BaseURL(r *http.Request) string {
@@ -73,7 +73,7 @@ func Handler(svc *service.Service, log *slog.Logger, opt Options) http.Handler {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusNotFound)
 			json.NewEncoder(w).Encode(map[string]string{
-				"error": fmt.Sprintf("there is no board %q on this nabakan server, or it is archived; check the URL in .mcp.json", slug),
+				"error": fmt.Sprintf("there is no board %q on this nakaban server, or it is archived; check the URL in .mcp.json", slug),
 			})
 			return
 		}
@@ -95,14 +95,14 @@ type board struct {
 }
 
 func newServer(b *board) *mcp.Server {
-	s := mcp.NewServer(&mcp.Implementation{Name: "nabakan", Title: "nabakan board " + b.slug, Version: b.opt.Version},
+	s := mcp.NewServer(&mcp.Implementation{Name: "nakaban", Title: "nakaban board " + b.slug, Version: b.opt.Version},
 		&mcp.ServerOptions{Instructions: instructions(b.slug)})
 	b.register(s)
 	return s
 }
 
 func instructions(slug string) string {
-	return `nabakan is the shared kanban board for this repository (board "` + slug + `"). The user watches it in the browser and reviews your work there. Use it to plan and report your work.
+	return `nakaban is the shared kanban board for this repository (board "` + slug + `"). The user watches it in the browser and reviews your work there. Use it to plan and report your work.
 
 Columns: backlog → todo → in-progress → accepting → finished.
 - Propose new work with create_card; it lands in the backlog. Only the user moves a card to todo, which means "approved, you may take it".
@@ -125,7 +125,7 @@ func handler[In any](b *board, name string, fn func(ctx context.Context, in In) 
 		if err != nil {
 			if service.KindOf(err) == 0 {
 				b.log.Error("mcp tool failed", "board", b.slug, "tool", name, "err", err)
-				err = fmt.Errorf("the nabakan server failed to do this (%v); try again, and tell the user if it keeps failing", err)
+				err = fmt.Errorf("the nakaban server failed to do this (%v); try again, and tell the user if it keeps failing", err)
 			} else {
 				b.log.Info("mcp tool refused", "board", b.slug, "tool", name, "reason", err)
 			}

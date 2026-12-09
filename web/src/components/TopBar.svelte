@@ -11,7 +11,7 @@
 <header class="topbar">
   <a class="brand" href="#/" aria-label="All boards">
     <Logo />
-    <span>nabakan</span>
+    <span>nākaban</span>
   </a>
   {#if crumbs}
     <span class="sep" aria-hidden="true">/</span>

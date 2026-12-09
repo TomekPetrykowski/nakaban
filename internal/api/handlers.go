@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"nabakan/internal/service"
+	"nakaban/internal/service"
 )
 
 // ---------- boards ----------

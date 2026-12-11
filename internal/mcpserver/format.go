@@ -92,14 +92,14 @@ func cardText(c *store.Card) string {
 			if th.ResolvedAt != nil {
 				fmt.Fprintf(
 					&b,
-					"\n- Thread %d (resolved, asked by %s): %s\n",
+					"\n- Thread %d (resolved, added by %s): %s\n",
 					th.ID,
 					who,
 					firstLine(th.Body),
 				)
 				continue
 			}
-			fmt.Fprintf(&b, "\n- Thread %d (OPEN, asked by %s):\n%s\n", th.ID, who, indent(th.Body))
+			fmt.Fprintf(&b, "\n- Thread %d (OPEN, added by %s):\n%s\n", th.ID, who, indent(th.Body))
 			writeReplies(&b, th)
 		}
 	}

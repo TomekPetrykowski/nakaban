@@ -102,6 +102,10 @@ claude-plugin/     Claude Code plugin with skills (plan, work, address-review, e
   `oklch()`, `:has()`, container queries, `<dialog>`/`popover`. Light and dark themes
   follow the system, with a manual toggle.
 - Prefer the stdlib and small amounts of own code over libraries.
+- Frontend code is formatted with the project's Prettier (`web/.prettierrc`: no semicolons,
+  single quotes, width 160, `prettier-plugin-svelte`). Editors must use the Prettier from
+  `web/node_modules`; a mismatched one leaves `<style ✂prettier:content✂="…">` (base64) in
+  `.svelte` files and the styles vanish.
 - Before finishing a task, run `go vet ./...`, `go test ./...`, `npm run check`
   (svelte-check) and `npm run build` in `web/`.
 
@@ -114,6 +118,7 @@ cd web
 npm run dev              # Vite dev server with HMR
 npm run check            # svelte-check
 npm run build            # production build to web/dist
+npm run format           # Prettier (web/.prettierrc, with prettier-plugin-svelte)
 ```
 
 Backend and whole app:
@@ -244,3 +249,6 @@ make docker              # docker build -t nakaban .
   the next version (patch bump, or `VERSION` when bumped by hand), a Docker image, binaries for
   Linux, macOS and Windows, and a GitHub release listing the commits. Why: the user does not
   want to tag and publish by hand.
+- 2026-12-11: Prettier with `prettier-plugin-svelte` is a dev dependency of `web/`, configured in
+  `web/.prettierrc`. Why: the user edits in Zed with format on save, and Zed's own Prettier broke
+  `<style>` blocks in `.svelte` files (left the content base64-encoded).

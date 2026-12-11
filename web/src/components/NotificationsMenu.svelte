@@ -13,7 +13,7 @@
   const list = $derived(data.notifications.filter((n) => !onlyUnread || !n.read))
   const boardName = (slug) => data.boards.find((b) => b.slug === slug)?.name ?? slug
 
-  const icons = { attention: 'terminal', review: 'comment', reply: 'comment', 'taken-back': 'arrowBack', created: 'agent', question: 'comment' }
+  const icons = { attention: 'terminal', review: 'comment', reply: 'comment', 'taken-back': 'arrowBack', created: 'agent', comment: 'comment' }
 
   function openNotification(n) {
     markNotificationRead(n)
@@ -158,7 +158,7 @@
   }
 
   [data-kind='review'] .kind-icon,
-  [data-kind='question'] .kind-icon {
+  [data-kind='comment'] .kind-icon {
     background: var(--you-soft);
     color: var(--you-strong);
     box-shadow: inset 0 0 0 var(--border) var(--you);

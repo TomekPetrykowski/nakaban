@@ -42,9 +42,9 @@ Five fixed states: `backlog`, `todo`, `in-progress`, `accepting`, `finished`.
 
 - The agent takes work only from `todo`.
 - Threads come in two kinds. **Review comments**: each comment in a review starts a thread.
-  **Questions**: either side may start a thread outside the review on a card in any state but
-  `finished` (agent: `ask_question`, e.g. on a card it proposed in the backlog). The other side
-  replies in the thread. Only open *review* threads let the agent take a card back from
+  **Comments**: either side may start a thread outside the review on a card in any state but
+  `finished` (agent: `add_comment`, e.g. on a card it proposed in the backlog). The other side
+  replies in the thread. Only open _review_ threads let the agent take a card back from
   `accepting`; an agent question waiting for the user counts as "needs you".
 - **Only the user** resolves threads. A resolved thread cannot be reopened; a new remark
   means a new thread.
@@ -228,8 +228,8 @@ make docker              # docker build -t nakaban .
   loud fill), and a logo of three equal bars (blue, yellow, green). Why: at 100% zoom the UI
   felt small, thin and low-contrast; the user wants a slightly "hacker" character without a
   TUI, usable as an everyday kanban, not only a review queue.
-- 2026-12-08: Questions outside the review: the agent asks on any card (backlog included) and
-  the user answers there, or the user asks the agent. Why: the agent raised questions on backlog
+- 2026-12-08: Comments outside the review: the agent asks on any card (backlog included) and
+  the user answers there, or the user asks the agent. Why: the agent raised comments on backlog
   cards and the user had no way to answer them on the board.
 - 2026-12-09: The project is called **nākaban**: that spelling (with the macron) in the logo, the
   top bar, the page title, README and UI prose; ASCII **nakaban** everywhere else (binary, Go
@@ -250,5 +250,6 @@ make docker              # docker build -t nakaban .
   Linux, macOS and Windows, and a GitHub release listing the commits. Why: the user does not
   want to tag and publish by hand.
 - 2026-12-11: Prettier with `prettier-plugin-svelte` is a dev dependency of `web/`, configured in
-  `web/.prettierrc`. Why: the user edits in Zed with format on save, and Zed's own Prettier broke
-  `<style>` blocks in `.svelte` files (left the content base64-encoded).
+  `web/.prettierrc`; Zed formats `.svelte` files whole (`.zed/settings.json`). Why: the user edits
+  in Zed with `format_on_save: "modifications"`, and range formatting broke `<style>` blocks in
+  `.svelte` files (left the content base64-encoded).

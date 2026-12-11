@@ -29,10 +29,10 @@
   const collapsed = $derived(status.id === 'finished' && !showAll && cards.length > FINISHED_LIMIT)
   const visible = $derived(collapsed ? cards.slice(-FINISHED_LIMIT) : cards)
   const hint = {
-    backlog: 'Ideas and proposals. The agent adds cards here.',
-    todo: 'Approved work. The agent takes cards from here.',
-    'in-progress': 'The agent is working on these.',
-    accepting: 'Waiting for your review.',
+    backlog: 'Ideas and proposals.',
+    todo: 'Approved work.',
+    'in-progress': 'Someone is working on these.',
+    accepting: 'Waiting for review.',
     finished: 'Accepted work.',
   }
 

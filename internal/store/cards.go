@@ -19,9 +19,30 @@ func scanCard(row interface{ Scan(...any) error }) (*Card, error) {
 	var key string
 	var sprint sql.NullInt64
 	var attMsg, attSince, started, submitted, finished sql.NullString
-	err := row.Scan(&c.ID, &key, &c.BoardID, &c.Board, &sprint, &c.Number, &c.Title, &c.Description, &c.Status,
-		&c.Position, &c.CreatedBy, &c.ReviewState, &c.ReviewRound, &attMsg, &attSince,
-		&c.CreatedAt, &c.UpdatedAt, &started, &submitted, &finished, &c.OpenThreads, &c.OpenQuestions)
+	err := row.Scan(
+		&c.ID,
+		&key,
+		&c.BoardID,
+		&c.Board,
+		&sprint,
+		&c.Number,
+		&c.Title,
+		&c.Description,
+		&c.Status,
+		&c.Position,
+		&c.CreatedBy,
+		&c.ReviewState,
+		&c.ReviewRound,
+		&attMsg,
+		&attSince,
+		&c.CreatedAt,
+		&c.UpdatedAt,
+		&started,
+		&submitted,
+		&finished,
+		&c.OpenThreads,
+		&c.OpenComments,
+	)
 	if err != nil {
 		return nil, notFound(err)
 	}
@@ -34,7 +55,7 @@ func scanCard(row interface{ Scan(...any) error }) (*Card, error) {
 	c.Checklist = []ChecklistItem{}
 	c.Files = []Attachment{}
 	c.Timeline = []*TimelineEntry{}
-	c.Questions = []*Thread{}
+	c.Comments = []*Thread{}
 	return &c, nil
 }
 
@@ -57,7 +78,13 @@ func (t *Tx) CardByRef(ref string) (*Card, error) {
 	if !ok {
 		return nil, ErrNotFound
 	}
-	return scanCard(t.queryRow(cardSelect+` WHERE b.key = ? AND c.number = ? AND b.archived_at IS NULL`, key, n))
+	return scanCard(
+		t.queryRow(
+			cardSelect+` WHERE b.key = ? AND c.number = ? AND b.archived_at IS NULL`,
+			key,
+			n,
+		),
+	)
 }
 
 // CardByID finds a card by its row id.
@@ -106,7 +133,10 @@ func (t *Tx) loadDetails(cards []*Card) error {
 
 // CardsInSprint returns every card of a sprint, whatever its status.
 func (t *Tx) CardsInSprint(sprintID int64) ([]*Card, error) {
-	rows, err := t.query(cardSelect+` WHERE c.sprint_id = ? ORDER BY c.status, c.position`, sprintID)
+	rows, err := t.query(
+		cardSelect+` WHERE c.sprint_id = ? ORDER BY c.status, c.position`,
+		sprintID,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -127,12 +157,26 @@ func (t *Tx) InsertCard(c *Card) error {
 	if c.ReviewState == "" {
 		c.ReviewState = "none"
 	}
-	res, err := t.exec(`INSERT INTO cards (board_id, sprint_id, number, title, description_md, status, position, created_by,
+	res, err := t.exec(
+		`INSERT INTO cards (board_id, sprint_id, number, title, description_md, status, position, created_by,
 			review_state, review_round, created_at, updated_at, started_at, submitted_at, finished_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		c.BoardID, nullInt64(c.SprintID), c.Number, c.Title, c.Description, c.Status, c.Position, c.CreatedBy,
-		c.ReviewState, c.ReviewRound, c.CreatedAt, c.UpdatedAt,
-		nullString(c.StartedAt), nullString(c.SubmittedAt), nullString(c.FinishedAt))
+		c.BoardID,
+		nullInt64(c.SprintID),
+		c.Number,
+		c.Title,
+		c.Description,
+		c.Status,
+		c.Position,
+		c.CreatedBy,
+		c.ReviewState,
+		c.ReviewRound,
+		c.CreatedAt,
+		c.UpdatedAt,
+		nullString(c.StartedAt),
+		nullString(c.SubmittedAt),
+		nullString(c.FinishedAt),
+	)
 	if err != nil {
 		return err
 	}
@@ -146,13 +190,26 @@ func (t *Tx) SaveCard(c *Card) error {
 	if c.Attention != nil {
 		attMsg, attSince = &c.Attention.Message, &c.Attention.Since
 	}
-	_, err := t.exec(`UPDATE cards SET sprint_id = ?, title = ?, description_md = ?, status = ?, position = ?,
+	_, err := t.exec(
+		`UPDATE cards SET sprint_id = ?, title = ?, description_md = ?, status = ?, position = ?,
 			review_state = ?, review_round = ?, attention_message = ?, attention_since = ?,
 			updated_at = ?, started_at = ?, submitted_at = ?, finished_at = ?
 		WHERE id = ?`,
-		nullInt64(c.SprintID), c.Title, c.Description, c.Status, c.Position,
-		c.ReviewState, c.ReviewRound, nullString(attMsg), nullString(attSince),
-		c.UpdatedAt, nullString(c.StartedAt), nullString(c.SubmittedAt), nullString(c.FinishedAt), c.ID)
+		nullInt64(c.SprintID),
+		c.Title,
+		c.Description,
+		c.Status,
+		c.Position,
+		c.ReviewState,
+		c.ReviewRound,
+		nullString(attMsg),
+		nullString(attSince),
+		c.UpdatedAt,
+		nullString(c.StartedAt),
+		nullString(c.SubmittedAt),
+		nullString(c.FinishedAt),
+		c.ID,
+	)
 	return err
 }
 
@@ -194,8 +251,12 @@ func (t *Tx) ColumnPositions(boardID int64, status string, sprintID *int64) ([]P
 
 // ClearAttentionOnBoard removes the attention flag from every card of a board and returns the cleared card ids.
 func (t *Tx) ClearAttentionOnBoard(boardID int64, at string) ([]int64, error) {
-	rows, err := t.query(`UPDATE cards SET attention_message = NULL, attention_since = NULL, updated_at = ?
-		WHERE board_id = ? AND attention_message IS NOT NULL RETURNING id`, at, boardID)
+	rows, err := t.query(
+		`UPDATE cards SET attention_message = NULL, attention_since = NULL, updated_at = ?
+		WHERE board_id = ? AND attention_message IS NOT NULL RETURNING id`,
+		at,
+		boardID,
+	)
 	if err != nil {
 		return nil, err
 	}

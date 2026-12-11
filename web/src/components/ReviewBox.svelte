@@ -1,7 +1,7 @@
 <script>
   import Icon from './Icon.svelte'
   import MarkdownEditor from './MarkdownEditor.svelte'
-  import { openThreads, openQuestions, submitReview } from '../lib/store.svelte.js'
+  import { openThreads, openComments, submitReview } from '../lib/store.svelte.js'
 
   /** @type {{ card: any }} */
   let { card } = $props()
@@ -11,7 +11,7 @@
   let comments = $state([])
 
   // Accept waits for review comments and questions alike.
-  const open = $derived(openThreads(card).length + openQuestions(card).length)
+  const open = $derived(openThreads(card).length + openComments(card).length)
   const openText = $derived(`${open} open ${open === 1 ? 'thread' : 'threads'}`)
   const newComments = $derived(comments.filter((c) => c.trim()).length)
 

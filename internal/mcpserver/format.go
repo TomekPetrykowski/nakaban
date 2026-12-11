@@ -23,10 +23,14 @@ func cardLine(c *store.Card) string {
 		fmt.Fprintf(&b, " · checklist %d/%d", done, n)
 	}
 	if c.OpenThreads > 0 {
-		fmt.Fprintf(&b, " · %s", plural(c.OpenThreads, "open review comment", "open review comments"))
+		fmt.Fprintf(
+			&b,
+			" · %s",
+			plural(c.OpenThreads, "open review comment", "open review comments"),
+		)
 	}
-	if c.OpenQuestions > 0 {
-		fmt.Fprintf(&b, " · %s", plural(c.OpenQuestions, "open question", "open questions"))
+	if c.OpenComments > 0 {
+		fmt.Fprintf(&b, " · %s", plural(c.OpenComments, "open comment", "open comments"))
 	}
 	if c.ReviewState == "changes_requested" && c.Status == "in-progress" {
 		b.WriteString(" · changes requested")
@@ -43,7 +47,12 @@ func cardText(c *store.Card) string {
 	fmt.Fprintf(&b, "# %s %s\n\n", c.Ref, c.Title)
 	fmt.Fprintf(&b, "Status: %s", c.Status)
 	if c.ReviewRound > 0 {
-		fmt.Fprintf(&b, " · review round %d (%s)", c.ReviewRound, strings.ReplaceAll(c.ReviewState, "_", " "))
+		fmt.Fprintf(
+			&b,
+			" · review round %d (%s)",
+			c.ReviewRound,
+			strings.ReplaceAll(c.ReviewState, "_", " "),
+		)
 	}
 	fmt.Fprintf(&b, " · created by %s\n", c.CreatedBy)
 	if c.Attention != nil {
@@ -76,12 +85,18 @@ func cardText(c *store.Card) string {
 		}
 	}
 
-	if len(c.Questions) > 0 {
-		b.WriteString("\n## Questions\n")
-		for _, th := range c.Questions {
+	if len(c.Comments) > 0 {
+		b.WriteString("\n## Comments\n")
+		for _, th := range c.Comments {
 			who := map[string]string{"agent": "you", "user": "the user"}[th.Author]
 			if th.ResolvedAt != nil {
-				fmt.Fprintf(&b, "\n- Thread %d (resolved, asked by %s): %s\n", th.ID, who, firstLine(th.Body))
+				fmt.Fprintf(
+					&b,
+					"\n- Thread %d (resolved, asked by %s): %s\n",
+					th.ID,
+					who,
+					firstLine(th.Body),
+				)
 				continue
 			}
 			fmt.Fprintf(&b, "\n- Thread %d (OPEN, asked by %s):\n%s\n", th.ID, who, indent(th.Body))
@@ -127,7 +142,12 @@ func writeTimelineEntry(b *strings.Builder, e *store.TimelineEntry) {
 
 func writeReplies(b *strings.Builder, th *store.Thread) {
 	for _, r := range th.Replies {
-		fmt.Fprintf(b, "  - reply from %s:\n%s\n", map[string]string{"agent": "you", "user": "the user"}[r.Author], indent(indent(r.Body)))
+		fmt.Fprintf(
+			b,
+			"  - reply from %s:\n%s\n",
+			map[string]string{"agent": "you", "user": "the user"}[r.Author],
+			indent(indent(r.Body)),
+		)
 	}
 }
 

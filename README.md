@@ -26,7 +26,7 @@ board, where it can be seen and kept still. It follows the six rules Toyota set 
 2. **Only what was asked for.** The agent can suggest cards into the backlog but only you move them to
    _todo_. It works on what you approved, in the order you chose.
 3. **No card, no work.** Every change starts as a card. No card - no work.
-4. **The card travels with the work.** Description, checklist, summary, questions and review
+4. **The card travels with the work.** Description, checklist, summary, comments and review
    live on the card, not in a terminal or forgotten session.
 5. **Defects stop where they are found.** Finished work waits in _accepting_ for your review.
    Only you accept it but after resolving every issue.

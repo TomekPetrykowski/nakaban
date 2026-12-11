@@ -2,7 +2,7 @@
   import Thread from './Thread.svelte'
   import MarkdownEditor from './MarkdownEditor.svelte'
   import Icon from './Icon.svelte'
-  import { askQuestion } from '../lib/store.svelte.js'
+  import { addComment } from '../lib/store.svelte.js'
 
   /** @type {{ card: any }} */
   let { card } = $props()
@@ -16,7 +16,7 @@
   async function send() {
     if (!body.trim() || sending) return
     sending = true
-    const ok = await askQuestion(card, body)
+    const ok = await addComment(card, body)
     sending = false
     if (!ok) return
     body = ''
@@ -24,22 +24,22 @@
   }
 </script>
 
-<section class="questions" aria-labelledby="questions-{card.id}">
+<section class="comments" aria-labelledby="comments-{card.id}">
   <div class="head">
-    <h3 id="questions-{card.id}">Questions</h3>
+    <h3 id="comments-{card.id}">Comments</h3>
     {#if !finished && !writing}
-      <button type="button" class="btn ghost" onclick={() => (writing = true)}><Icon name="comment" size={14} />Ask the agent</button>
+      <button type="button" class="btn ghost" onclick={() => (writing = true)}><Icon name="comment" size={14} />Add comment</button>
     {/if}
   </div>
 
-  {#if !card.questions.length && !writing}
+  {#if !card.comments.length && !writing}
     <p class="empty">
-      {finished ? 'No questions were asked.' : 'Questions about this card, from you or the agent. The agent answers yours when it next reads the card.'}
+      {finished ? 'No comments were added.' : 'Comments about this card, from you or the agent.'}
     </p>
   {/if}
 
-  {#each card.questions as thread (thread.id)}
-    <Thread {card} {thread} question />
+  {#each card.comments as thread (thread.id)}
+    <Thread {card} {thread} comment />
   {/each}
 
   {#if writing}
@@ -48,7 +48,7 @@
         bind:value={body}
         {card}
         rows={3}
-        label="Question"
+        label="Comment"
         placeholder="Ask about scope, a choice, or anything unclear"
         autofocus
         onsubmit={send}
@@ -62,7 +62,7 @@
 </section>
 
 <style>
-  .questions {
+  .comments {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);

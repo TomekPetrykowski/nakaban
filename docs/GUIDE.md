@@ -10,7 +10,7 @@ and how to run it well.
   moved to todo. Only you accept finished work.
 - **GitHub-style review:** Comment, Request changes or Accept. Every comment is a thread the agent
   answers; only you resolve threads, and Accept waits until all are resolved.
-- **Questions on any card:** the agent asks about a card it proposed, you answer in a thread on
+- **Comments on any card:** the agent asks about a card it proposed, you answer in a thread on
   the board, and you can ask the agent the same way.
 - **"Waiting for you":** when the agent asks something in the terminal, its card lights up and
   you get a notification.
@@ -35,16 +35,20 @@ claude mcp add --transport http nakaban http://<server>:8080/mcp/b/<board>
 or commit a `.mcp.json`:
 
 ```json
-{ "mcpServers": { "nakaban": { "type": "http", "url": "http://<server>:8080/mcp/b/<board>" } } }
+{
+  "mcpServers": {
+    "nakaban": { "type": "http", "url": "http://<server>:8080/mcp/b/<board>" }
+  }
+}
 ```
 
 The server explains the workflow to the agent when it connects, so no extra prompt is needed.
-Try: *"Look at the nakaban board and propose cards for what we discussed."*
+Try: _"Look at the nakaban board and propose cards for what we discussed."_
 
 The agent gets tools to read the board (`board_overview`, `list_cards`, `get_card`,
 `next_card`), to work (`create_card`, `start_card`, `checklist_add`, `checklist_update`,
 `attach_image`, `submit_for_review`, …), to answer reviews (`take_back_for_changes`,
-`reply_to_thread`), to ask you about a card (`ask_question`), to flag that it waits for you (`request_attention`) and to export the board
+`reply_to_thread`), to ask you about a card (`add_comment`), to flag that it waits for you (`request_attention`) and to export the board
 (`export_board`). Rules it may not break (approving its own work, resolving your comments) come
 back as errors that tell it what to do instead.
 
@@ -154,7 +158,7 @@ With compose, keep your data by pointing the new file at the old volume:
 volumes:
   nakaban-data:
     external: true
-    name: <project>_nabakan-data   # see docker volume ls
+    name: <project>_nabakan-data # see docker volume ls
 ```
 
 ## Development

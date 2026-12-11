@@ -1,9 +1,9 @@
--- Questions (threads outside the review) notify the user too: allow the new kind.
+-- Comments (threads outside the review) notify the user too: allow the new kind.
 CREATE TABLE notifications_new (
     id         INTEGER PRIMARY KEY,
     board_id   INTEGER NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
     card_id    INTEGER REFERENCES cards(id) ON DELETE CASCADE,
-    kind       TEXT NOT NULL CHECK (kind IN ('attention', 'review', 'reply', 'taken-back', 'created', 'question')),
+    kind       TEXT NOT NULL CHECK (kind IN ('attention', 'review', 'reply', 'taken-back', 'created', 'comment')),
     text       TEXT NOT NULL,
     created_at TEXT NOT NULL,
     read_at    TEXT

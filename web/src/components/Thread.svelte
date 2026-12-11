@@ -5,8 +5,8 @@
   import { resolveThread, replyToThread } from '../lib/store.svelte.js'
   import { relTime, dateTime, firstLinePlain } from '../lib/format.js'
 
-  /** @type {{ card: any, thread: any, question?: boolean }} */
-  let { card, thread, question = false } = $props()
+  /** @type {{ card: any, thread: any, comment?: boolean }} */
+  let { card, thread, comment = false } = $props()
 
   let replying = $state(false)
   let reply = $state('')
@@ -36,7 +36,7 @@
   </div>
 {/snippet}
 
-<article class="thread" class:resolved class:question class:waits-for-you={waitsForYou} class:collapsed={resolved && !expanded}>
+<article class="thread" class:resolved class:comment class:waits-for-you={waitsForYou} class:collapsed={resolved && !expanded}>
   {#if resolved && !expanded}
     <button class="resolved-line" onclick={() => (expanded = true)}>
       <Icon name="check" size={14} />
@@ -85,7 +85,7 @@
     background: var(--surface);
     overflow: hidden;
 
-    &.question {
+    &.comment {
       border-inline-start-color: var(--agent);
     }
 

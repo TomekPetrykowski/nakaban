@@ -254,15 +254,15 @@ func (s *Server) submitReview(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, c)
 }
 
-// askQuestion starts a thread outside the review, on a card in any state but finished.
-func (s *Server) askQuestion(w http.ResponseWriter, r *http.Request) {
+// addComment starts a thread outside the review, on a card in any state but finished.
+func (s *Server) addComment(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Body string `json:"body"`
 	}
 	if !decode(w, r, &in) {
 		return
 	}
-	c, _, err := s.svc.AskQuestion(r.Context(), actor, r.PathValue("ref"), in.Body)
+	c, _, err := s.svc.AddComment(r.Context(), actor, r.PathValue("ref"), in.Body)
 	if err != nil {
 		s.fail(w, r, err)
 		return

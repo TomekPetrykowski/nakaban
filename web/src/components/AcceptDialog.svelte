@@ -1,5 +1,5 @@
 <script>
-  import { openThreads, openQuestions, submitReview } from '../lib/store.svelte.js'
+  import { openThreads, openComments, submitReview } from '../lib/store.svelte.js'
   import { cardHref } from '../lib/router.svelte.js'
   import { firstLinePlain } from '../lib/format.js'
 
@@ -9,7 +9,7 @@
   let dialog
   let note = $state('')
   // Accept waits for review comments and questions alike.
-  const open = $derived([...openThreads(card), ...openQuestions(card)])
+  const open = $derived([...openThreads(card), ...openComments(card)])
 
   $effect(() => {
     dialog.showModal()
@@ -26,7 +26,7 @@
     <div class="modal-body">
       <h2>Resolve the comments first</h2>
       <p>
-        <strong>{card.id}</strong> still has {open.length} open {open.length === 1 ? 'thread' : 'threads'}. Resolve them in the card, or ask the agent to
+        <strong>{card.id}</strong> still has {open.length} open {open.length === 1 ? 'thread' : 'threads'}. Resolve them in the card, or add a comment to
         address them. It can take the card back to in progress on its own.
       </p>
       <ul class="threads">

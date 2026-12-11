@@ -73,7 +73,10 @@ func Handler(svc *service.Service, log *slog.Logger, opt Options) http.Handler {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusNotFound)
 			json.NewEncoder(w).Encode(map[string]string{
-				"error": fmt.Sprintf("there is no board %q on this nakaban server, or it is archived; check the URL in .mcp.json", slug),
+				"error": fmt.Sprintf(
+					"there is no board %q on this nakaban server, or it is archived; check the URL in .mcp.json",
+					slug,
+				),
 			})
 			return
 		}
@@ -95,8 +98,14 @@ type board struct {
 }
 
 func newServer(b *board) *mcp.Server {
-	s := mcp.NewServer(&mcp.Implementation{Name: "nakaban", Title: "nakaban board " + b.slug, Version: b.opt.Version},
-		&mcp.ServerOptions{Instructions: instructions(b.slug)})
+	s := mcp.NewServer(
+		&mcp.Implementation{
+			Name:    "nakaban",
+			Title:   "nakaban board " + b.slug,
+			Version: b.opt.Version,
+		},
+		&mcp.ServerOptions{Instructions: instructions(b.slug)},
+	)
 	b.register(s)
 	return s
 }
@@ -110,7 +119,7 @@ Columns: backlog → todo → in-progress → accepting → finished.
 - When done, submit_for_review with a summary of what changed and how to check it. Attach screenshots with attach_image when they help.
 - Only the user accepts a card (accepting → finished) and only the user resolves review comments.
 - When the user asks you to address review comments, call take_back_for_changes (allowed only while comments are open), fix things, answer each thread with reply_to_thread, then submit_for_review again.
-- Questions that can wait for the user (scope, choices on a card you proposed, anything unclear in the backlog) go on the card with ask_question. The user answers in that thread on the board; get_card shows the answers. Questions the user started appear there too: answer them with reply_to_thread. Only the user resolves questions, and an open question blocks Accept.
+- Comments that can wait for the user (scope, choices on a card you proposed, anything unclear in the backlog) go on the card with add_comment. The user answers in that thread on the board; get_card shows the answers. Comments the user added appear there too: answer them with reply_to_thread. Only the user resolves comments, and an open comment blocks Accept.
 - Before you ask the user something in the terminal and wait for the answer, call request_attention on the card so the board shows you are waiting. Your next action on the card clears it.
 - When the user wants the board saved in the repository, call export_board and write the files it returns.
 - Tool errors explain the rule that blocked you and what to do instead. Do not try to work around them.
@@ -119,13 +128,20 @@ Start with board_overview.`
 }
 
 // handler wraps a tool: logs the call and turns errors into tool errors the agent can read.
-func handler[In any](b *board, name string, fn func(ctx context.Context, in In) (*mcp.CallToolResult, error)) mcp.ToolHandlerFor[In, any] {
+func handler[In any](
+	b *board,
+	name string,
+	fn func(ctx context.Context, in In) (*mcp.CallToolResult, error),
+) mcp.ToolHandlerFor[In, any] {
 	return func(ctx context.Context, _ *mcp.CallToolRequest, in In) (*mcp.CallToolResult, any, error) {
 		res, err := fn(ctx, in)
 		if err != nil {
 			if service.KindOf(err) == 0 {
 				b.log.Error("mcp tool failed", "board", b.slug, "tool", name, "err", err)
-				err = fmt.Errorf("the nakaban server failed to do this (%v); try again, and tell the user if it keeps failing", err)
+				err = fmt.Errorf(
+					"the nakaban server failed to do this (%v); try again, and tell the user if it keeps failing",
+					err,
+				)
 			} else {
 				b.log.Info("mcp tool refused", "board", b.slug, "tool", name, "reason", err)
 			}
@@ -137,7 +153,9 @@ func handler[In any](b *board, name string, fn func(ctx context.Context, in In) 
 }
 
 func text(format string, args ...any) *mcp.CallToolResult {
-	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: fmt.Sprintf(format, args...)}}}
+	return &mcp.CallToolResult{
+		Content: []mcp.Content{&mcp.TextContent{Text: fmt.Sprintf(format, args...)}},
+	}
 }
 
 func refusal(format string, args ...any) error {

@@ -81,7 +81,9 @@ func Build(snap *service.Snapshot, opt Options) []File {
 		}
 	}
 
-	files := []File{{Path: path.Join(dir, "README.md"), Content: readme(snap.Board, active, sprints, cards)}}
+	files := []File{
+		{Path: path.Join(dir, "README.md"), Content: readme(snap.Board, active, sprints, cards)},
+	}
 	used := map[int64]bool{}
 	for _, c := range cards {
 		for _, f := range c.Files {
@@ -94,7 +96,10 @@ func Build(snap *service.Snapshot, opt Options) []File {
 		for _, c := range snap.Cards {
 			for i := range c.Files {
 				if a := &c.Files[i]; used[a.ID] {
-					files = append(files, File{Path: path.Join(dir, "assets", assetName(a)), Asset: a})
+					files = append(
+						files,
+						File{Path: path.Join(dir, "assets", assetName(a)), Asset: a},
+					)
 				}
 			}
 		}
@@ -115,7 +120,12 @@ var fileLink = regexp.MustCompile(`\]\(/files/(\d+)\)`)
 
 // linkImages points /files/<id> links in a card file at the exported assets (and marks them
 // used), or at the server when there are no assets or the image is unknown.
-func linkImages(md string, opt Options, all map[int64]*store.Attachment, used map[int64]bool) string {
+func linkImages(
+	md string,
+	opt Options,
+	all map[int64]*store.Attachment,
+	used map[int64]bool,
+) string {
 	return fileLink.ReplaceAllStringFunc(md, func(m string) string {
 		id, _ := strconv.ParseInt(fileLink.FindStringSubmatch(m)[1], 10, 64)
 		if a := all[id]; opt.Assets && a != nil {
@@ -145,13 +155,22 @@ func yamlString(s string) string {
 	return string(b)
 }
 
-func readme(b *store.Board, active *store.Sprint, sprints map[int64]*store.Sprint, cards []*store.Card) string {
+func readme(
+	b *store.Board,
+	active *store.Sprint,
+	sprints map[int64]*store.Sprint,
+	cards []*store.Card,
+) string {
 	var w strings.Builder
 	fmt.Fprintf(&w, "# %s\n\n", b.Name)
 	if b.Description != "" {
 		fmt.Fprintf(&w, "%s\n\n", b.Description)
 	}
-	fmt.Fprintf(&w, "Snapshot of the nakaban board `%s`. The board is the source of truth; this folder is regenerated on export.\n\n", b.Slug)
+	fmt.Fprintf(
+		&w,
+		"Snapshot of the nakaban board `%s`. The board is the source of truth; this folder is regenerated on export.\n\n",
+		b.Slug,
+	)
 	if active != nil {
 		fmt.Fprintf(&w, "**Active sprint:** %s", active.Name)
 		if active.StartsOn != nil || active.EndsOn != nil {
@@ -172,13 +191,26 @@ func readme(b *store.Board, active *store.Sprint, sprints map[int64]*store.Sprin
 		if len(col) == 0 {
 			continue
 		}
-		fmt.Fprintf(&w, "## %s (%d)\n\n| Card | Title | Checklist | Sprint |\n|---|---|---|---|\n", st.label, len(col))
+		fmt.Fprintf(
+			&w,
+			"## %s (%d)\n\n| Card | Title | Checklist | Sprint |\n|---|---|---|---|\n",
+			st.label,
+			len(col),
+		)
 		for _, c := range col {
 			sprint := ""
 			if c.SprintID != nil && sprints[*c.SprintID] != nil {
 				sprint = sprints[*c.SprintID].Name
 			}
-			fmt.Fprintf(&w, "| [%s](%s) | %s | %s | %s |\n", c.Ref, cardPath(c), tableCell(c.Title), progress(c), tableCell(sprint))
+			fmt.Fprintf(
+				&w,
+				"| [%s](%s) | %s | %s | %s |\n",
+				c.Ref,
+				cardPath(c),
+				tableCell(c.Title),
+				progress(c),
+				tableCell(sprint),
+			)
 		}
 		w.WriteString("\n")
 	}
@@ -220,16 +252,27 @@ func cardFile(c *store.Card, sprints map[int64]*store.Sprint) string {
 		}
 		w.WriteString("\n")
 	}
-	if len(c.Questions) > 0 {
-		w.WriteString("## Questions\n\n")
-		for _, th := range c.Questions {
+	if len(c.Comments) > 0 {
+		w.WriteString("## Comments\n\n")
+		for _, th := range c.Comments {
 			state := "open"
 			if th.ResolvedAt != nil {
 				state = "resolved"
 			}
-			fmt.Fprintf(&w, "- [%s] %s: %s\n", state, strings.ToLower(map[string]string{"agent": "Agent", "user": "User"}[th.Author]), quoteBlock(th.Body))
+			fmt.Fprintf(
+				&w,
+				"- [%s] %s: %s\n",
+				state,
+				strings.ToLower(map[string]string{"agent": "Agent", "user": "User"}[th.Author]),
+				quoteBlock(th.Body),
+			)
 			for _, r := range th.Replies {
-				fmt.Fprintf(&w, "  - %s: %s\n", strings.ToLower(map[string]string{"agent": "Agent", "user": "User"}[r.Author]), quoteBlock(r.Body))
+				fmt.Fprintf(
+					&w,
+					"  - %s: %s\n",
+					strings.ToLower(map[string]string{"agent": "Agent", "user": "User"}[r.Author]),
+					quoteBlock(r.Body),
+				)
 			}
 		}
 		w.WriteString("\n")
@@ -244,7 +287,13 @@ func cardFile(c *store.Card, sprints map[int64]*store.Sprint) string {
 			}
 			switch e.Type {
 			case "submission":
-				fmt.Fprintf(&w, "\n### Round %d: submitted by %s (%s)\n\n", e.Round, strings.ToLower(who), day)
+				fmt.Fprintf(
+					&w,
+					"\n### Round %d: submitted by %s (%s)\n\n",
+					e.Round,
+					strings.ToLower(who),
+					day,
+				)
 				if e.Body != "" {
 					w.WriteString(strings.TrimSpace(e.Body) + "\n")
 				}
@@ -263,7 +312,14 @@ func cardFile(c *store.Card, sprints map[int64]*store.Sprint) string {
 					}
 					fmt.Fprintf(&w, "- [%s] %s\n", state, quoteBlock(th.Body))
 					for _, r := range th.Replies {
-						fmt.Fprintf(&w, "  - %s: %s\n", strings.ToLower(map[string]string{"agent": "Agent", "user": "User"}[r.Author]), quoteBlock(r.Body))
+						fmt.Fprintf(
+							&w,
+							"  - %s: %s\n",
+							strings.ToLower(
+								map[string]string{"agent": "Agent", "user": "User"}[r.Author],
+							),
+							quoteBlock(r.Body),
+						)
 					}
 				}
 			}

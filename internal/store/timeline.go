@@ -40,13 +40,26 @@ type Reply struct {
 }
 
 // InsertTimeline adds a timeline entry and returns its id. verdict is empty except for reviews.
-func (t *Tx) InsertTimeline(cardID int64, kind, author, verdict, body string, round int, at string) (int64, error) {
+func (t *Tx) InsertTimeline(
+	cardID int64,
+	kind, author, verdict, body string,
+	round int,
+	at string,
+) (int64, error) {
 	var v *string
 	if verdict != "" {
 		v = &verdict
 	}
-	res, err := t.exec(`INSERT INTO reviews (card_id, kind, author, verdict, body_md, round, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-		cardID, kind, author, nullString(v), body, round, at)
+	res, err := t.exec(
+		`INSERT INTO reviews (card_id, kind, author, verdict, body_md, round, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		cardID,
+		kind,
+		author,
+		nullString(v),
+		body,
+		round,
+		at,
+	)
 	if err != nil {
 		return 0, err
 	}
@@ -55,8 +68,14 @@ func (t *Tx) InsertTimeline(cardID int64, kind, author, verdict, body string, ro
 
 // InsertThread starts a thread on a review.
 func (t *Tx) InsertThread(cardID, reviewID int64, author, body, at string) (int64, error) {
-	res, err := t.exec(`INSERT INTO comments (card_id, review_id, author, body_md, created_at) VALUES (?, ?, ?, ?, ?)`,
-		cardID, reviewID, author, body, at)
+	res, err := t.exec(
+		`INSERT INTO comments (card_id, review_id, author, body_md, created_at) VALUES (?, ?, ?, ?, ?)`,
+		cardID,
+		reviewID,
+		author,
+		body,
+		at,
+	)
 	if err != nil {
 		return 0, err
 	}
@@ -70,8 +89,14 @@ func (t *Tx) InsertThread(cardID, reviewID int64, author, body, at string) (int6
 
 // InsertReply adds a reply to a thread.
 func (t *Tx) InsertReply(cardID, threadID int64, author, body, at string) error {
-	_, err := t.exec(`INSERT INTO comments (card_id, thread_id, author, body_md, created_at) VALUES (?, ?, ?, ?, ?)`,
-		cardID, threadID, author, body, at)
+	_, err := t.exec(
+		`INSERT INTO comments (card_id, thread_id, author, body_md, created_at) VALUES (?, ?, ?, ?, ?)`,
+		cardID,
+		threadID,
+		author,
+		body,
+		at,
+	)
 	return err
 }
 
@@ -111,8 +136,12 @@ func (t *Tx) attachTimelines(cards []*Card) error {
 	}
 
 	entries := map[int64]*TimelineEntry{}
-	rows, err := t.query(`SELECT id, card_id, kind, author, COALESCE(verdict, ''), body_md, round, created_at FROM reviews
-		WHERE card_id IN `+inList(len(args))+` ORDER BY card_id, id`, args...)
+	rows, err := t.query(
+		`SELECT id, card_id, kind, author, COALESCE(verdict, ''), body_md, round, created_at FROM reviews
+		WHERE card_id IN `+inList(
+			len(args),
+		)+` ORDER BY card_id, id`,
+		args...)
 	if err != nil {
 		return err
 	}
@@ -131,8 +160,12 @@ func (t *Tx) attachTimelines(cards []*Card) error {
 	}
 
 	threads := map[int64]*Thread{}
-	rows, err = t.query(`SELECT id, card_id, review_id, thread_id, author, body_md, created_at, resolved_at FROM comments
-		WHERE card_id IN `+inList(len(args))+` ORDER BY id`, args...)
+	rows, err = t.query(
+		`SELECT id, card_id, review_id, thread_id, author, body_md, created_at, resolved_at FROM comments
+		WHERE card_id IN `+inList(
+			len(args),
+		)+` ORDER BY id`,
+		args...)
 	if err != nil {
 		return err
 	}
@@ -146,11 +179,20 @@ func (t *Tx) attachTimelines(cards []*Card) error {
 			return err
 		}
 		if threadID.Int64 == id {
-			// A thread: of a review, or a question when it has no review.
-			th := &Thread{ID: id, CardID: cardID, ReviewID: reviewID.Int64, Author: author, Body: body, At: at, ResolvedAt: strPtr(resolved), Replies: []*Reply{}}
+			// A thread: of a review, or a comment when it has no review.
+			th := &Thread{
+				ID:         id,
+				CardID:     cardID,
+				ReviewID:   reviewID.Int64,
+				Author:     author,
+				Body:       body,
+				At:         at,
+				ResolvedAt: strPtr(resolved),
+				Replies:    []*Reply{},
+			}
 			threads[id] = th
 			if !reviewID.Valid {
-				byCard[cardID].Questions = append(byCard[cardID].Questions, th)
+				byCard[cardID].Comments = append(byCard[cardID].Comments, th)
 			} else if e := entries[reviewID.Int64]; e != nil {
 				e.Threads = append(e.Threads, th)
 			}
@@ -161,10 +203,15 @@ func (t *Tx) attachTimelines(cards []*Card) error {
 	return rows.Err()
 }
 
-// InsertQuestion starts a thread outside the review.
-func (t *Tx) InsertQuestion(cardID int64, author, body, at string) (int64, error) {
-	res, err := t.exec(`INSERT INTO comments (card_id, review_id, author, body_md, created_at) VALUES (?, NULL, ?, ?, ?)`,
-		cardID, author, body, at)
+// InsertComment starts a thread outside the review.
+func (t *Tx) InsertComment(cardID int64, author, body, at string) (int64, error) {
+	res, err := t.exec(
+		`INSERT INTO comments (card_id, review_id, author, body_md, created_at) VALUES (?, NULL, ?, ?, ?)`,
+		cardID,
+		author,
+		body,
+		at,
+	)
 	if err != nil {
 		return 0, err
 	}

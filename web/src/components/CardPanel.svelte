@@ -103,8 +103,7 @@
             e.currentTarget.blur()
           }
         }}
-        aria-label="Title"
-      ></textarea>
+        aria-label="Title"></textarea>
 
       <div class="status-row">
         <label class="status" data-status={card.status}>
@@ -121,7 +120,9 @@
         {#if card.reviewRound > 0}<span class="chip">Review round {card.reviewRound}</span>{/if}
         <span class="spacer"></span>
         <span class="dates">
-          {#if card.finishedAt}Finished {dateTime(card.finishedAt)}{:else if card.submittedAt}Submitted {dateTime(card.submittedAt)}{:else if card.startedAt}Started {dateTime(card.startedAt)}{:else}Updated {relTime(card.updatedAt)}{/if}
+          {#if card.finishedAt}Finished {dateTime(card.finishedAt)}{:else if card.submittedAt}Submitted {dateTime(
+              card.submittedAt,
+            )}{:else if card.startedAt}Started {dateTime(card.startedAt)}{:else}Updated {relTime(card.updatedAt)}{/if}
         </span>
       </div>
     </header>
@@ -146,7 +147,16 @@
           {/if}
         </div>
         {#if editingDescription}
-          <MarkdownEditor bind:value={draft} {card} rows={8} label="Description" placeholder="What needs to be done, and how you will know it is done." autofocus onsubmit={saveDescription} action="save" />
+          <MarkdownEditor
+            bind:value={draft}
+            {card}
+            rows={8}
+            label="Description"
+            placeholder="What needs to be done, and how you will know it is done."
+            autofocus
+            onsubmit={saveDescription}
+            action="save"
+          />
           <div class="row-end">
             <button class="btn ghost" onclick={() => (editingDescription = false)}>Cancel</button>
             <button class="btn primary" onclick={saveDescription}>Save</button>

@@ -108,8 +108,7 @@
       ondrop={drop}
       ondragover={dragover}
       ondragleave={() => (dragOver = false)}
-      onkeydown={keydown}
-    ></textarea>
+      onkeydown={keydown}></textarea>
     <p class="help">
       {#if uploading}
         Uploading {uploading} {uploading === 1 ? 'image' : 'images'}…

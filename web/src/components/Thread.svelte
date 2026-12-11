@@ -51,15 +51,7 @@
 
     {#if replying}
       <div class="reply">
-        <MarkdownEditor
-          bind:value={reply}
-          {card}
-          rows={2}
-          label="Reply"
-          placeholder="Reply to this comment"
-          autofocus
-          onsubmit={send}
-        />
+        <MarkdownEditor bind:value={reply} {card} rows={2} label="Reply" placeholder="Reply to this comment" autofocus onsubmit={send} />
         <div class="row">
           <button class="btn ghost" onclick={() => ((replying = false), (reply = ''))}>Cancel</button>
           <button class="btn primary" disabled={!reply.trim()} onclick={send}>Reply</button>

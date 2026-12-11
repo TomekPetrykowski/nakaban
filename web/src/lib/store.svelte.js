@@ -302,10 +302,12 @@ export async function closeSprint(board, sprint, decisions, next) {
 export async function updateSprint(sprint, patch) {
   const old = { ...sprint }
   Object.assign(sprint, patch)
-  const saved = await api.patch(`/api/sprints/${sprint.id}`, { ...old, ...patch, id: undefined, status: undefined, startedAt: undefined, closedAt: undefined }).catch((err) => {
-    Object.assign(sprint, old)
-    return failed('Sprint not saved')(err)
-  })
+  const saved = await api
+    .patch(`/api/sprints/${sprint.id}`, { ...old, ...patch, id: undefined, status: undefined, startedAt: undefined, closedAt: undefined })
+    .catch((err) => {
+      Object.assign(sprint, old)
+      return failed('Sprint not saved')(err)
+    })
   if (saved) Object.assign(sprint, saved)
 }
 

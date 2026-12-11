@@ -39,7 +39,8 @@
         <span class="node"><Icon name={entry.verdict === 'accept' ? 'check' : entry.verdict === 'request_changes' ? 'x' : 'user'} size={14} /></span>
         <div class="body">
           <p class="line">
-            <b>You</b> {v.label}
+            <b>You</b>
+            {v.label}
             <time datetime={entry.at} title={dateTime(entry.at)}>{relTime(entry.at)}</time>
           </p>
           {#if entry.body}
@@ -57,7 +58,9 @@
     {:else if entry.type === 'taken-back'}
       <li class="entry event">
         <span class="node small"></span>
-        <p class="line"><b>{entry.author === 'agent' ? 'Agent' : 'You'}</b> took the card back to make changes <time datetime={entry.at}>{relTime(entry.at)}</time></p>
+        <p class="line">
+          <b>{entry.author === 'agent' ? 'Agent' : 'You'}</b> took the card back to make changes <time datetime={entry.at}>{relTime(entry.at)}</time>
+        </p>
       </li>
     {/if}
   {/each}

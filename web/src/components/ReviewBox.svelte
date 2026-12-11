@@ -48,8 +48,17 @@
 
   {#each comments as _, i (i)}
     <div class="comment">
-      <MarkdownEditor bind:value={comments[i]} {card} rows={2} label="Comment {i + 1}" placeholder="One thing to change. It becomes its own thread." autofocus />
-      <button type="button" class="btn ghost icon" aria-label="Remove comment {i + 1}" onclick={() => comments.splice(i, 1)}><Icon name="x" size={14} /></button>
+      <MarkdownEditor
+        bind:value={comments[i]}
+        {card}
+        rows={2}
+        label="Comment {i + 1}"
+        placeholder="One thing to change. It becomes its own thread."
+        autofocus
+      />
+      <button type="button" class="btn ghost icon" aria-label="Remove comment {i + 1}" onclick={() => comments.splice(i, 1)}>
+        <Icon name="x" size={14} />
+      </button>
     </div>
   {/each}
   <button type="button" class="btn ghost add" onclick={() => comments.push('')}>

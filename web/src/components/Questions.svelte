@@ -44,7 +44,15 @@
 
   {#if writing}
     <div class="compose">
-      <MarkdownEditor bind:value={body} {card} rows={3} label="Question" placeholder="Ask about scope, a choice, or anything unclear" autofocus onsubmit={send} />
+      <MarkdownEditor
+        bind:value={body}
+        {card}
+        rows={3}
+        label="Question"
+        placeholder="Ask about scope, a choice, or anything unclear"
+        autofocus
+        onsubmit={send}
+      />
       <div class="row">
         <button type="button" class="btn ghost" onclick={() => ((writing = false), (body = ''))}>Cancel</button>
         <button type="button" class="btn primary" disabled={!body.trim() || sending} onclick={send}>Ask</button>

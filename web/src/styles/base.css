@@ -34,12 +34,16 @@ a {
   background: color-mix(in oklch, var(--agent) 28%, transparent);
 }
 
-code, kbd, pre {
+code,
+kbd,
+pre {
   font-family: var(--font-code);
   font-size: 0.875em;
 }
 
-input:not([type='checkbox'], [type='radio']), textarea, select {
+input:not([type='checkbox'], [type='radio']),
+textarea,
+select {
   background: var(--surface);
   border: var(--border) solid var(--line-strong);
   border-radius: var(--radius-control);
@@ -63,7 +67,8 @@ textarea {
   line-height: 1.5;
 }
 
-input[type='checkbox'], input[type='radio'] {
+input[type='checkbox'],
+input[type='radio'] {
   accent-color: var(--agent);
   inline-size: 1rem;
   block-size: 1rem;
@@ -78,6 +83,11 @@ dialog.modal::backdrop {
   background: light-dark(oklch(25% 0.03 255 / 0.3), oklch(5% 0 0 / 0.55));
 }
 
-h1, h2, h3, h4, strong, b {
+h1,
+h2,
+h3,
+h4,
+strong,
+b {
   font-weight: var(--weight-strong);
 }

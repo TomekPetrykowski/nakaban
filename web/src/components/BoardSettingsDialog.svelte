@@ -22,7 +22,13 @@
         hooks: {
           // Output is discarded (UserPromptSubmit output would reach Claude's context) and a
           // missing server never blocks Claude Code.
-          Notification: [{ hooks: [{ type: 'command', command: `curl -s -m 3 -X POST ${hookUrl} -H 'Content-Type: application/json' --data-binary @- >/dev/null 2>&1 || true` }] }],
+          Notification: [
+            {
+              hooks: [
+                { type: 'command', command: `curl -s -m 3 -X POST ${hookUrl} -H 'Content-Type: application/json' --data-binary @- >/dev/null 2>&1 || true` },
+              ],
+            },
+          ],
           UserPromptSubmit: [{ hooks: [{ type: 'command', command: `curl -s -m 3 -X DELETE ${hookUrl} >/dev/null 2>&1 || true` }] }],
         },
       },
@@ -70,7 +76,10 @@
 
     <details>
       <summary>Flag cards automatically with Claude Code hooks</summary>
-      <p class="hint">Add to <code>.claude/settings.json</code> in the repository. The current in-progress card gets “Waiting for you” whenever Claude Code waits for input, and loses it when you reply.</p>
+      <p class="hint">
+        Add to <code>.claude/settings.json</code> in the repository. The current in-progress card gets “Waiting for you” whenever Claude Code waits for input, and
+        loses it when you reply.
+      </p>
       <pre><code>{hooks}</code></pre>
     </details>
 

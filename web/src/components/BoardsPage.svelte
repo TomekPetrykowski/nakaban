@@ -34,7 +34,9 @@
     <p class="loading" aria-busy="true"></p>
   {:else if boards.length === 0}
     <div class="empty">
-      <p><strong>No boards yet.</strong> Create one for each repository an agent works in, then connect the agent with the MCP command shown after creating it.</p>
+      <p>
+        <strong>No boards yet.</strong> Create one for each repository an agent works in, then connect the agent with the MCP command shown after creating it.
+      </p>
       <button class="btn primary" onclick={() => (creating = true)}>Create the first board</button>
     </div>
   {:else}
@@ -141,7 +143,9 @@
     }
 
     &:has(.chip.you) {
-      box-shadow: var(--shadow-card), inset 3px 0 0 var(--you);
+      box-shadow:
+        var(--shadow-card),
+        inset 3px 0 0 var(--you);
     }
 
     @media (width < 52rem) {

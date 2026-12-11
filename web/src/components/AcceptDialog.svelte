@@ -26,8 +26,8 @@
     <div class="modal-body">
       <h2>Resolve the comments first</h2>
       <p>
-        <strong>{card.id}</strong> still has {open.length} open {open.length === 1 ? 'thread' : 'threads'}. Resolve them in the card, or ask the agent to address
-        them. It can take the card back to in progress on its own.
+        <strong>{card.id}</strong> still has {open.length} open {open.length === 1 ? 'thread' : 'threads'}. Resolve them in the card, or ask the agent to
+        address them. It can take the card back to in progress on its own.
       </p>
       <ul class="threads">
         {#each open as t (t.id)}

@@ -73,7 +73,9 @@
           <!-- svelte-ignore a11y_autofocus -->
           <input class="edit" bind:value={editText} onkeydown={(e) => editKey(e, item)} onblur={() => commitEdit(item)} autofocus />
         {:else}
-          <button class="text" ondblclick={() => startEdit(item)} onkeydown={(e) => e.key === 'Enter' && startEdit(item)} title="Double-click to edit">{item.text}</button>
+          <button class="text" ondblclick={() => startEdit(item)} onkeydown={(e) => e.key === 'Enter' && startEdit(item)} title="Double-click to edit">
+            {item.text}
+          </button>
         {/if}
         <button class="remove" onclick={() => removeChecklistItem(card, item)} aria-label="Remove {item.text}">
           <Icon name="x" size={13} />

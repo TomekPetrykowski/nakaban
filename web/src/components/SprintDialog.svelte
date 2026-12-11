@@ -6,7 +6,9 @@
   let { board, sprint = null, onClose } = $props()
 
   let dialog
-  const initial = untrack(() => sprint ?? { name: `Sprint ${sprintsOf(board).length + 1}`, goal: '', startsOn: new Date().toISOString().slice(0, 10), endsOn: '' })
+  const initial = untrack(
+    () => sprint ?? { name: `Sprint ${sprintsOf(board).length + 1}`, goal: '', startsOn: new Date().toISOString().slice(0, 10), endsOn: '' },
+  )
   let name = $state(initial.name)
   let goal = $state(initial.goal)
   let startsOn = $state(initial.startsOn ?? '')
@@ -32,7 +34,9 @@
   <form onsubmit={submit}>
     <h2>{sprint ? 'Edit sprint' : 'Start a sprint'}</h2>
     {#if !sprint}
-      <p class="hint">Cards you move from the backlog to todo join this sprint. Work already in progress joins it now. The agent sees the sprint and its goal.</p>
+      <p class="hint">
+        Cards you move from the backlog to todo join this sprint. Work already in progress joins it now. The agent sees the sprint and its goal.
+      </p>
     {/if}
     <label class="field">
       <span>Name</span>

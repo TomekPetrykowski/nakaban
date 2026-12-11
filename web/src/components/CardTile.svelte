@@ -114,7 +114,9 @@
     text-decoration: none;
     cursor: grab;
     overflow: hidden;
-    transition: border-color 120ms, background 120ms;
+    transition:
+      border-color 120ms,
+      background 120ms;
 
     &:hover {
       border-color: var(--line-strong);
@@ -144,6 +146,10 @@
 
     &:hover {
       border-color: var(--ink-2);
+    }
+
+    & .track {
+      background: var(--progress-selected);
     }
   }
 

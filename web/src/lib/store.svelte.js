@@ -249,7 +249,7 @@ function received(n) {
       notify({ kind: 'info', title: `Agent took ${n.card} back to make changes`, body: title, href })
       break
     case 'comment':
-      notify({ kind: 'attention', title: `The agent asks about ${n.card}`, body: n.text.replace(/^has a question from the agent: /, ''), href })
+      notify({ kind: 'attention', title: `The agent asks about ${n.card}`, body: n.text.replace(/^has a comment from the agent: /, ''), href })
       break
     case 'reply':
       notify({ kind: 'info', title: `Agent replied on ${n.card}`, body: n.text.replace(/^has a new reply from the agent: /, ''), href })

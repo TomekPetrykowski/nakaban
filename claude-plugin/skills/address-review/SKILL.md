@@ -17,7 +17,7 @@ The board's MCP tools come from the `nakaban` server configured for this reposit
    - make the change it asks for (or decide, with a reason, that it should not be made);
    - reply with `reply_to_thread`: what you changed and where, or why you did not.
      Do not resolve threads: only the user resolves them.
-4. Adress open comments on the card the same way.
+4. Address open comments on the card the same way.
 5. Verify the whole card again (tests, build), then `submit_for_review` with a summary of this
    round's changes.
 

@@ -1,6 +1,6 @@
 {
   "name": "nakaban",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Plan work as cards, work through approved cards, address reviews and export the board of a nakaban server.",
   "author": { "name": "Tomasz Petrykowski" },
   "homepage": "https://github.com/TomekPetrykowski/nakaban",

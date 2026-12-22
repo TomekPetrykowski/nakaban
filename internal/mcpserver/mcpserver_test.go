@@ -40,11 +40,17 @@ func TestAgentWorkflow(t *testing.T) {
 	if _, err := svc.CreateCard(ctx, workflow.User, "other", service.CardInput{Title: "elsewhere", Status: "todo"}); err != nil {
 		t.Fatal(err)
 	}
-	srv := httptest.NewServer(api.Handler(svc, log, api.Options{MCP: mcpserver.Handler(svc, log, mcpserver.Options{})}))
+	srv := httptest.NewServer(
+		api.Handler(svc, log, api.Options{MCP: mcpserver.Handler(svc, log, mcpserver.Options{})}),
+	)
 	defer srv.Close()
 
 	client := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil)
-	session, err := client.Connect(ctx, &mcp.StreamableClientTransport{Endpoint: srv.URL + "/mcp/b/nakaban"}, nil)
+	session, err := client.Connect(
+		ctx,
+		&mcp.StreamableClientTransport{Endpoint: srv.URL + "/mcp/b/nakaban"},
+		nil,
+	)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +93,16 @@ func TestAgentWorkflow(t *testing.T) {
 	}
 
 	call("board_overview", nil, true, "nothing approved")
-	call("create_card", map[string]any{"title": "Login page", "description": "Form with validation", "checklist": []string{"Form", "Validation"}}, true, "Created AK-1 in the backlog")
+	call(
+		"create_card",
+		map[string]any{
+			"title":       "Login page",
+			"description": "Form with validation",
+			"checklist":   []string{"Form", "Validation"},
+		},
+		true,
+		"Created AK-1 in the backlog",
+	)
 
 	// Not approved yet: the agent cannot start it, nor move it to todo itself.
 	call("start_card", map[string]any{"card": "AK-1"}, false, "")
@@ -100,17 +115,36 @@ func TestAgentWorkflow(t *testing.T) {
 	call("next_card", nil, true, "top approved card")
 	call("start_card", map[string]any{"card": "ak-1"}, true, "AK-1 is in progress")
 	call("checklist_update", map[string]any{"item": 1, "done": true}, true, "- [x] Form (item 1)")
-	call("checklist_add", map[string]any{"card": "AK-1", "items": []string{"Tests"}}, true, "Tests (item 3)")
+	call(
+		"checklist_add",
+		map[string]any{"card": "AK-1", "items": []string{"Tests"}},
+		true,
+		"Tests (item 3)",
+	)
 
 	// Waiting for the user in the CLI; the next action clears it.
-	call("request_attention", map[string]any{"card": "AK-1", "message": "Which auth provider?"}, true, "waiting for the user")
+	call(
+		"request_attention",
+		map[string]any{"card": "AK-1", "message": "Which auth provider?"},
+		true,
+		"waiting for the user",
+	)
 	if c, _ := svc.GetCard(ctx, "AK-1"); c.Attention == nil {
 		t.Fatal("attention not set")
 	}
 
 	var img bytes.Buffer
 	png.Encode(&img, image.NewRGBA(image.Rect(0, 0, 4, 4)))
-	call("attach_image", map[string]any{"card": "AK-1", "name": "form.png", "data_base64": base64.StdEncoding.EncodeToString(img.Bytes())}, true, "![form.png](/files/1)")
+	call(
+		"attach_image",
+		map[string]any{
+			"card":        "AK-1",
+			"name":        "form.png",
+			"data_base64": base64.StdEncoding.EncodeToString(img.Bytes()),
+		},
+		true,
+		"![form.png](/files/1)",
+	)
 	if c, _ := svc.GetCard(ctx, "AK-1"); c.Attention != nil {
 		t.Fatal("attention not cleared by the agent's next action")
 	}
@@ -119,17 +153,42 @@ func TestAgentWorkflow(t *testing.T) {
 		t.Fatal("get_card returned no image")
 	}
 
-	call("submit_for_review", map[string]any{"card": "AK-1", "summary": ""}, false, "write a summary")
-	call("submit_for_review", map[string]any{"card": "AK-1", "summary": "Done. ![form.png](/files/1)"}, true, "round 1")
+	call(
+		"submit_for_review",
+		map[string]any{"card": "AK-1", "summary": ""},
+		false,
+		"write a summary",
+	)
+	call(
+		"submit_for_review",
+		map[string]any{"card": "AK-1", "summary": "Done. ![form.png](/files/1)"},
+		true,
+		"round 1",
+	)
 
 	// Without comments the agent can neither take it back nor finish it.
 	call("take_back_for_changes", map[string]any{"card": "AK-1"}, false, "open review comments")
 
-	_, err = svc.SubmitReview(ctx, workflow.User, "AK-1", service.ReviewInput{Verdict: "comment", Comments: []string{"Button is misaligned"}})
+	_, err = svc.SubmitReview(
+		ctx,
+		workflow.User,
+		"AK-1",
+		service.ReviewInput{Verdict: "comment", Comments: []string{"Button is misaligned"}},
+	)
 	user(err)
 	call("take_back_for_changes", map[string]any{"card": "AK-1"}, true, "Button is misaligned")
-	call("reply_to_thread", map[string]any{"thread": 1, "body": "Aligned it to the grid."}, true, "Replied in thread 1")
-	call("submit_for_review", map[string]any{"card": "AK-1", "summary": "Fixed the button."}, true, "round 2")
+	call(
+		"reply_to_thread",
+		map[string]any{"thread": 1, "body": "Aligned it to the grid."},
+		true,
+		"Replied in thread 1",
+	)
+	call(
+		"submit_for_review",
+		map[string]any{"card": "AK-1", "summary": "Fixed the button."},
+		true,
+		"round 2",
+	)
 	call("get_card", map[string]any{"card": "AK-1"}, true, "Aligned it to the grid.")
 
 	// The user's prerogatives stay with the user.
@@ -143,12 +202,17 @@ func TestAgentWorkflow(t *testing.T) {
 	call("list_cards", map[string]any{"status": "finished"}, true, "AK-1 [finished] Login page")
 	call("list_cards", map[string]any{"status": "done"}, false, "unknown status")
 
-	// Questions work on any card that is not finished.
-	call("create_card", map[string]any{"title": "Question card"}, true, "AK-2")
-	call("ask_question", map[string]any{"card": "AK-2", "question": "Which bucket?"}, true, "as thread")
-	call("get_card", map[string]any{"card": "AK-2"}, true, "(OPEN, asked by you)")
-	call("list_cards", map[string]any{"status": "backlog"}, true, "1 open question")
-	call("ask_question", map[string]any{"card": "AK-1", "question": "Late?"}, false, "finished")
+	// Comments work on any card that is not finished.
+	call("create_card", map[string]any{"title": "Comment card"}, true, "AK-2")
+	call(
+		"add_comment",
+		map[string]any{"card": "AK-2", "comment": "Which bucket?"},
+		true,
+		"as thread",
+	)
+	call("get_card", map[string]any{"card": "AK-2"}, true, "(OPEN, added by you)")
+	call("list_cards", map[string]any{"status": "backlog"}, true, "1 open comment")
+	call("add_comment", map[string]any{"card": "AK-1", "comment": "Late?"}, false, "finished")
 
 	// The export links images to the server the agent reached.
 	call("export_board", nil, true, "=== .nakaban/nakaban/finished/AK-1-login-page.md")
@@ -178,7 +242,9 @@ func TestUnknownBoard(t *testing.T) {
 	defer db.Close()
 	svc := service.New(db, events.NewHub(), t.TempDir())
 	log := slog.New(slog.DiscardHandler)
-	srv := httptest.NewServer(api.Handler(svc, log, api.Options{MCP: mcpserver.Handler(svc, log, mcpserver.Options{})}))
+	srv := httptest.NewServer(
+		api.Handler(svc, log, api.Options{MCP: mcpserver.Handler(svc, log, mcpserver.Options{})}),
+	)
 	defer srv.Close()
 
 	res, err := http.Post(srv.URL+"/mcp/b/nope", "application/json", strings.NewReader(`{}`))

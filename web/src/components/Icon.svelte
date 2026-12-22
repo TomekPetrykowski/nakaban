@@ -4,12 +4,21 @@
 
   // A classic eight-tooth cog with a hole, built from geometry.
   function cog() {
-    const teeth = 8, outer = 7, inner = 5.3, cx = 8, cy = 8
+    const teeth = 8,
+      outer = 7,
+      inner = 5.3,
+      cx = 8,
+      cy = 8
     const pts = []
     for (let i = 0; i < teeth; i++) {
       const a = (i / teeth) * Math.PI * 2
       const w = Math.PI / teeth
-      for (const [r, da] of [[inner, -w * 0.62], [outer, -w * 0.34], [outer, w * 0.34], [inner, w * 0.62]]) {
+      for (const [r, da] of [
+        [inner, -w * 0.62],
+        [outer, -w * 0.34],
+        [outer, w * 0.34],
+        [inner, w * 0.62],
+      ]) {
         pts.push(`${(cx + r * Math.cos(a + da)).toFixed(2)} ${(cy + r * Math.sin(a + da)).toFixed(2)}`)
       }
     }

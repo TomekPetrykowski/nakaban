@@ -19,10 +19,10 @@ are missing, tell the user to connect the board (Board settings → Connect an a
    - a short imperative title ("Add nightly backup timer");
    - a description that says what is done when the card is done and how the user can check it;
    - a `checklist` of 2–7 concrete steps.
-   Cards always land in the backlog; you cannot move them further.
+     Cards always land in the backlog; you cannot move them further.
 5. When a card depends on a decision you cannot make (scope, a trade-off, credentials), call
-   `ask_question` on that card instead of guessing. The user answers on the board.
-6. Finish with a short list of the cards you proposed (ids and titles) and the open questions.
+   `add_comment` on that card instead of guessing. The user answers on the board.
+6. Finish with a short list of the cards you proposed (ids and titles) and the open comments.
    Remind the user that moving a card to **todo** is how they approve it.
 
 Never start working on the cards you just proposed: they are not approved yet.

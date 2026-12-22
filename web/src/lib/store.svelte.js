@@ -35,15 +35,15 @@ export const fileUrl = (id) => `/files/${id}`
 
 export const threadsOf = (card) => card.timeline.filter((e) => e.type === 'review').flatMap((e) => e.threads)
 export const openThreads = (card) => threadsOf(card).filter((t) => !t.resolvedAt)
-/** Questions are threads outside the review, on a card in any state. */
-export const openQuestions = (card) => (card.questions ?? []).filter((t) => !t.resolvedAt)
-/** Open questions where the agent spoke last: they wait for the human. */
-export const questionsForYou = (card) => openQuestions(card).filter((t) => (t.replies.at(-1)?.author ?? t.author) === 'agent')
+/** Comments are threads outside the review, on a card in any state. */
+export const openComments = (card) => (card.comments ?? []).filter((t) => !t.resolvedAt)
+/** Open comments where the agent spoke last: they wait for the human. */
+export const commentsForYou = (card) => openComments(card).filter((t) => (t.replies.at(-1)?.author ?? t.author) === 'agent')
 
 /** Why a card needs the human right now, or null. Attention beats review. */
 export function needsYou(card) {
   if (card.attention) return 'attention'
-  if (questionsForYou(card).length) return 'question'
+  if (commentsForYou(card).length) return 'comment'
   if (card.status === 'accepting') return 'review'
   return null
 }
@@ -60,13 +60,13 @@ export function boardStats(slug) {
     sprint: board?.sprints ? activeSprint(board) : (board?.sprint ?? null),
     attention: stats.attention,
     review: stats.review,
-    questions: stats.questions ?? 0,
+    comments: stats.comments ?? 0,
     lastAt: stats.lastAt || board?.createdAt,
   }
 }
 
 /** How many cards wait for the human across all boards. */
-export const waitingCount = () => activeBoards().reduce((n, b) => n + (b.stats?.attention ?? 0) + (b.stats?.review ?? 0) + (b.stats?.questions ?? 0), 0)
+export const waitingCount = () => activeBoards().reduce((n, b) => n + (b.stats?.attention ?? 0) + (b.stats?.review ?? 0) + (b.stats?.comments ?? 0), 0)
 
 // ---------- loading ----------
 
@@ -248,8 +248,8 @@ function received(n) {
     case 'taken-back':
       notify({ kind: 'info', title: `Agent took ${n.card} back to make changes`, body: title, href })
       break
-    case 'question':
-      notify({ kind: 'attention', title: `The agent asks about ${n.card}`, body: n.text.replace(/^has a question from the agent: /, ''), href })
+    case 'comment':
+      notify({ kind: 'attention', title: `The agent asks about ${n.card}`, body: n.text.replace(/^has a comment from the agent: /, ''), href })
       break
     case 'reply':
       notify({ kind: 'info', title: `Agent replied on ${n.card}`, body: n.text.replace(/^has a new reply from the agent: /, ''), href })
@@ -302,10 +302,12 @@ export async function closeSprint(board, sprint, decisions, next) {
 export async function updateSprint(sprint, patch) {
   const old = { ...sprint }
   Object.assign(sprint, patch)
-  const saved = await api.patch(`/api/sprints/${sprint.id}`, { ...old, ...patch, id: undefined, status: undefined, startedAt: undefined, closedAt: undefined }).catch((err) => {
-    Object.assign(sprint, old)
-    return failed('Sprint not saved')(err)
-  })
+  const saved = await api
+    .patch(`/api/sprints/${sprint.id}`, { ...old, ...patch, id: undefined, status: undefined, startedAt: undefined, closedAt: undefined })
+    .catch((err) => {
+      Object.assign(sprint, old)
+      return failed('Sprint not saved')(err)
+    })
   if (saved) Object.assign(sprint, saved)
 }
 
@@ -448,8 +450,8 @@ export async function resolveThread(card, thread) {
 }
 
 /** Ask the agent something, or leave a remark, on a card outside the review. */
-export async function askQuestion(card, body) {
-  const saved = await api.post(`/api/cards/${card.id}/questions`, { body }).catch(failed('Question not sent', card.board))
+export async function addComment(card, body) {
+  const saved = await api.post(`/api/cards/${card.id}/comments`, { body }).catch(failed('Comments not sent', card.board))
   if (saved) upsertCard(saved)
   return !!saved
 }

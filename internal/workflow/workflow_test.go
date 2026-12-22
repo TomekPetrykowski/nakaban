@@ -89,7 +89,7 @@ func TestReviews(t *testing.T) {
 		{"comment with thread", CanComment(User, Accepting, "", 1), true},
 		{"empty comment", CanComment(User, Accepting, "", 0), false},
 		{"agent reviews", CanComment(Agent, Accepting, "x", 0), false},
-		{"accept with open questions", CanAccept(User, Accepting, Facts{OpenQuestions: 1}), false},
+		{"accept with open comments", CanAccept(User, Accepting, Facts{OpenComments: 1}), false},
 		{"agent asks in backlog", CanAsk(Agent, Backlog), true},
 		{"agent asks in progress", CanAsk(Agent, InProgress), true},
 		{"user asks in todo", CanAsk(User, Todo), true},

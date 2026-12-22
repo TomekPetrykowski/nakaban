@@ -42,9 +42,15 @@ export function slugify(s) {
 }
 
 export function keyFromName(s) {
-  const words = s.trim().split(/[\s\-_]+/).filter(Boolean)
+  const words = s
+    .trim()
+    .split(/[\s\-_]+/)
+    .filter(Boolean)
   const k = words.length > 1 ? words.map((w) => w[0]).join('') : (words[0] ?? '').slice(0, 2)
-  return k.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4)
+  return k
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 4)
 }
 
 /** Whole days from today until a YYYY-MM-DD date (negative when it is past). */

@@ -30,7 +30,15 @@
   const finished = $derived(cards.filter((c) => c.status === 'finished').length)
   const left = $derived(viewing?.endsOn && !isHistory ? daysLeft(viewing.endsOn) : null)
   const leftText = $derived(
-    left === null ? '' : left > 1 ? `${left} days left` : left === 1 ? '1 day left' : left === 0 ? 'Ends today' : `${-left} ${left === -1 ? 'day' : 'days'} over`,
+    left === null
+      ? ''
+      : left > 1
+        ? `${left} days left`
+        : left === 1
+          ? '1 day left'
+          : left === 0
+            ? 'Ends today'
+            : `${-left} ${left === -1 ? 'day' : 'days'} over`,
   )
 
   function act(fn) {

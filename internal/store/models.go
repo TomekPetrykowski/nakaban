@@ -58,11 +58,11 @@ type Card struct {
 	Checklist   []ChecklistItem  `json:"checklist"`
 	Files       []Attachment     `json:"files"`
 	Timeline    []*TimelineEntry `json:"timeline"`
-	// Questions are threads outside the review, possible in any state.
-	Questions []*Thread `json:"questions"`
-	// OpenThreads counts unresolved review comments; OpenQuestions unresolved questions.
-	OpenThreads   int `json:"openThreads"`
-	OpenQuestions int `json:"openQuestions"`
+	// Comments are threads outside the review, possible in any state.
+	Comments []*Thread `json:"comments"`
+	// OpenThreads counts unresolved review comments; OpenComments unresolved comments.
+	OpenThreads  int `json:"openThreads"`
+	OpenComments int `json:"openComments"`
 }
 
 // ChecklistItem is one step of a card's checklist.

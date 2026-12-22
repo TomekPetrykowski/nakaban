@@ -53,8 +53,8 @@ func deny(format string, args ...any) error {
 type Facts struct {
 	// OpenThreads is the number of unresolved review comments.
 	OpenThreads int
-	// OpenQuestions is the number of unresolved questions (threads outside the review).
-	OpenQuestions int
+	// OpenComments is the number of unresolved comments (threads outside the review).
+	OpenComments int
 }
 
 // CanCreate checks creating a card in status.
@@ -63,7 +63,9 @@ func CanCreate(actor Actor, status Status) error {
 		return deny("unknown status %q", status)
 	}
 	if actor == Agent && status != Backlog {
-		return deny("agents create cards in the backlog only; the user moves them to todo when the work is approved")
+		return deny(
+			"agents create cards in the backlog only; the user moves them to todo when the work is approved",
+		)
 	}
 	return nil
 }
@@ -100,17 +102,27 @@ func agentMove(from, to Status, f Facts) error {
 		return nil
 	case from == Accepting && to == InProgress:
 		if f.OpenThreads == 0 {
-			return deny("a card can be taken back from accepting only when it has open review comments; there are none, so wait for the user's review")
+			return deny(
+				"a card can be taken back from accepting only when it has open review comments; there are none, so wait for the user's review",
+			)
 		}
 		return nil
 	case to == Finished:
-		return deny("only the user can accept a card and move it to finished; submit it for review instead")
+		return deny(
+			"only the user can accept a card and move it to finished; submit it for review instead",
+		)
 	case from == Backlog && to == Todo:
-		return deny("only the user moves cards from the backlog to todo; that is how work gets approved")
+		return deny(
+			"only the user moves cards from the backlog to todo; that is how work gets approved",
+		)
 	case from == Backlog:
-		return deny("cards in the backlog are not approved yet; ask the user to move the card to todo")
+		return deny(
+			"cards in the backlog are not approved yet; ask the user to move the card to todo",
+		)
 	case to == Backlog:
-		return deny("agents cannot move cards back to the backlog; release the card to todo instead")
+		return deny(
+			"agents cannot move cards back to the backlog; release the card to todo instead",
+		)
 	case from == Finished:
 		return deny("finished cards are closed; propose a new card in the backlog instead")
 	case from == Todo && to == Accepting:
@@ -140,15 +152,23 @@ func CanAccept(actor Actor, status Status, f Facts) error {
 		return deny("only cards in accepting can be accepted")
 	}
 	if f.OpenThreads > 0 {
-		return deny("resolve the %d open %s before accepting", f.OpenThreads, plural(f.OpenThreads, "comment", "comments"))
+		return deny(
+			"resolve the %d open %s before accepting",
+			f.OpenThreads,
+			plural(f.OpenThreads, "comment", "comments"),
+		)
 	}
-	if f.OpenQuestions > 0 {
-		return deny("resolve the %d open %s before accepting", f.OpenQuestions, plural(f.OpenQuestions, "question", "questions"))
+	if f.OpenComments > 0 {
+		return deny(
+			"resolve the %d open %s before accepting",
+			f.OpenComments,
+			plural(f.OpenComments, "comment", "comments"),
+		)
 	}
 	return nil
 }
 
-// CanAsk checks starting a question: a thread outside the review, for either side, on any
+// CanAsk checks starting a comment: a thread outside the review, for either side, on any
 // card that is not finished.
 func CanAsk(actor Actor, status Status) error {
 	if !status.Valid() {

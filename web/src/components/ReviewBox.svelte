@@ -1,7 +1,7 @@
 <script>
   import Icon from './Icon.svelte'
   import MarkdownEditor from './MarkdownEditor.svelte'
-  import { openThreads, openQuestions, submitReview } from '../lib/store.svelte.js'
+  import { openThreads, openComments, submitReview } from '../lib/store.svelte.js'
 
   /** @type {{ card: any }} */
   let { card } = $props()
@@ -11,7 +11,7 @@
   let comments = $state([])
 
   // Accept waits for review comments and questions alike.
-  const open = $derived(openThreads(card).length + openQuestions(card).length)
+  const open = $derived(openThreads(card).length + openComments(card).length)
   const openText = $derived(`${open} open ${open === 1 ? 'thread' : 'threads'}`)
   const newComments = $derived(comments.filter((c) => c.trim()).length)
 
@@ -48,8 +48,17 @@
 
   {#each comments as _, i (i)}
     <div class="comment">
-      <MarkdownEditor bind:value={comments[i]} {card} rows={2} label="Comment {i + 1}" placeholder="One thing to change. It becomes its own thread." autofocus />
-      <button type="button" class="btn ghost icon" aria-label="Remove comment {i + 1}" onclick={() => comments.splice(i, 1)}><Icon name="x" size={14} /></button>
+      <MarkdownEditor
+        bind:value={comments[i]}
+        {card}
+        rows={2}
+        label="Comment {i + 1}"
+        placeholder="One thing to change. It becomes its own thread."
+        autofocus
+      />
+      <button type="button" class="btn ghost icon" aria-label="Remove comment {i + 1}" onclick={() => comments.splice(i, 1)}>
+        <Icon name="x" size={14} />
+      </button>
     </div>
   {/each}
   <button type="button" class="btn ghost add" onclick={() => comments.push('')}>

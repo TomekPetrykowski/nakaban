@@ -17,6 +17,7 @@
   --surface: light-dark(#ffffff, #181825);
   --surface-2: light-dark(#e6e9ef, #232334);
   --surface-3: light-dark(#dce0e8, #313244);
+  --progress-selected: light-dark(#cbd0d7, #424355);
   --chrome: light-dark(#e6e9ef, #11111b);
   --panel: light-dark(#ffffff, #181825);
   /* Boxes inside the open card (threads, inputs). */

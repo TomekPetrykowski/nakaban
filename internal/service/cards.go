@@ -60,7 +60,12 @@ func reloadCard(tx *store.Tx, id int64) (*store.Card, error) {
 }
 
 // CreateCard adds a card to a board. Agents may only create in the backlog.
-func (s *Service) CreateCard(ctx context.Context, actor workflow.Actor, slug string, in CardInput) (*store.Card, error) {
+func (s *Service) CreateCard(
+	ctx context.Context,
+	actor workflow.Actor,
+	slug string,
+	in CardInput,
+) (*store.Card, error) {
 	if in.Status == "" {
 		in.Status = string(workflow.Backlog)
 	}
@@ -137,7 +142,12 @@ func (s *Service) CreateCard(ctx context.Context, actor workflow.Actor, slug str
 }
 
 // UpdateCard edits title and description.
-func (s *Service) UpdateCard(ctx context.Context, actor workflow.Actor, ref string, p CardPatch) (*store.Card, error) {
+func (s *Service) UpdateCard(
+	ctx context.Context,
+	actor workflow.Actor,
+	ref string,
+	p CardPatch,
+) (*store.Card, error) {
 	return s.mutateCard(ctx, actor, ref, "card.updated", func(w *writer, c *store.Card) error {
 		if p.Title != nil {
 			t, err := cleanTitle(*p.Title)
@@ -154,23 +164,37 @@ func (s *Service) UpdateCard(ctx context.Context, actor workflow.Actor, ref stri
 }
 
 // MoveCard moves a card to a column, placed before the card beforeRef (or at the end).
-func (s *Service) MoveCard(ctx context.Context, actor workflow.Actor, ref string, to string, beforeRef string) (*store.Card, error) {
+func (s *Service) MoveCard(
+	ctx context.Context,
+	actor workflow.Actor,
+	ref string,
+	to string,
+	beforeRef string,
+) (*store.Card, error) {
 	return s.move(ctx, actor, ref, to, beforeRef, "")
 }
 
 // SubmitForReview moves a card from in progress to accepting with a summary of the work.
-func (s *Service) SubmitForReview(ctx context.Context, actor workflow.Actor, ref, summary string) (*store.Card, error) {
+func (s *Service) SubmitForReview(
+	ctx context.Context,
+	actor workflow.Actor,
+	ref, summary string,
+) (*store.Card, error) {
 	return s.move(ctx, actor, ref, string(workflow.Accepting), "", strings.TrimSpace(summary))
 }
 
-func (s *Service) move(ctx context.Context, actor workflow.Actor, ref, to, beforeRef, summary string) (*store.Card, error) {
+func (s *Service) move(
+	ctx context.Context,
+	actor workflow.Actor,
+	ref, to, beforeRef, summary string,
+) (*store.Card, error) {
 	target := workflow.Status(to)
 	if !target.Valid() {
 		return nil, invalid("unknown status %q", to)
 	}
 	return s.mutateCard(ctx, actor, ref, "card.moved", func(w *writer, c *store.Card) error {
 		from := workflow.Status(c.Status)
-		if err := workflow.CanMove(actor, from, target, workflow.Facts{OpenThreads: c.OpenThreads, OpenQuestions: c.OpenQuestions}); err != nil {
+		if err := workflow.CanMove(actor, from, target, workflow.Facts{OpenThreads: c.OpenThreads, OpenComments: c.OpenComments}); err != nil {
 			return rule(err)
 		}
 		if err := placeCard(w, c, target, beforeRef); err != nil {
@@ -183,7 +207,11 @@ func (s *Service) move(ctx context.Context, actor workflow.Actor, ref, to, befor
 			return w.notify(c, "review", "is ready for review")
 		}
 		if from == workflow.Accepting && target == workflow.InProgress {
-			return w.notify(c, "taken-back", "was taken back by the agent to address "+threadsText(c.OpenThreads))
+			return w.notify(
+				c,
+				"taken-back",
+				"was taken back by the agent to address "+threadsText(c.OpenThreads),
+			)
 		}
 		return nil
 	})
@@ -277,7 +305,12 @@ func endPosition(tx *store.Tx, boardID int64, status string, sprint *int64) (flo
 
 // positionBefore returns a position that puts c right before `before` in the target column,
 // or at the end. Positions are fractional, so a move updates one row.
-func positionBefore(tx *store.Tx, c *store.Card, status string, before *store.Card) (float64, error) {
+func positionBefore(
+	tx *store.Tx,
+	c *store.Card,
+	status string,
+	before *store.Card,
+) (float64, error) {
 	all, err := tx.ColumnPositions(c.BoardID, status, c.SprintID)
 	if err != nil {
 		return 0, err
@@ -325,7 +358,12 @@ func (s *Service) DeleteCard(ctx context.Context, actor workflow.Actor, ref stri
 
 // mutateCard loads a card, applies fn, saves it and emits typ. Any agent action on a card
 // means the agent is no longer waiting in the CLI, so it clears the attention flag.
-func (s *Service) mutateCard(ctx context.Context, actor workflow.Actor, ref, typ string, fn func(w *writer, c *store.Card) error) (*store.Card, error) {
+func (s *Service) mutateCard(
+	ctx context.Context,
+	actor workflow.Actor,
+	ref, typ string,
+	fn func(w *writer, c *store.Card) error,
+) (*store.Card, error) {
 	var out *store.Card
 	err := s.write(ctx, actor, func(w *writer) error {
 		c, err := w.tx.CardByRef(ref)
@@ -352,7 +390,11 @@ func (s *Service) mutateCard(ctx context.Context, actor workflow.Actor, ref, typ
 }
 
 // SetAttention marks that the agent waits for the user in the CLI.
-func (s *Service) SetAttention(ctx context.Context, actor workflow.Actor, ref, message string) (*store.Card, error) {
+func (s *Service) SetAttention(
+	ctx context.Context,
+	actor workflow.Actor,
+	ref, message string,
+) (*store.Card, error) {
 	message = strings.TrimSpace(message)
 	if message == "" {
 		return nil, invalid("say what you are waiting for")
@@ -382,7 +424,11 @@ func (s *Service) SetAttention(ctx context.Context, actor workflow.Actor, ref, m
 }
 
 // ClearAttention removes the attention flag (agent: clear_attention, user: Dismiss).
-func (s *Service) ClearAttention(ctx context.Context, actor workflow.Actor, ref string) (*store.Card, error) {
+func (s *Service) ClearAttention(
+	ctx context.Context,
+	actor workflow.Actor,
+	ref string,
+) (*store.Card, error) {
 	var out *store.Card
 	err := s.write(ctx, actor, func(w *writer) error {
 		c, err := w.tx.CardByRef(ref)

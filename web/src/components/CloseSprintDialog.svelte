@@ -8,7 +8,9 @@
 
   let dialog
   const order = ['in-progress', 'accepting', 'todo']
-  const unfinished = untrack(() => unfinishedInSprint(board.slug, sprint.id).sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || byPosition(a, b)))
+  const unfinished = untrack(() =>
+    unfinishedInSprint(board.slug, sprint.id).sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || byPosition(a, b)),
+  )
   const finishedCount = untrack(() => cardsInSprint(board.slug, sprint.id).length - unfinished.length)
 
   let decisions = $state(Object.fromEntries(unfinished.map((c) => [c.id, 'next'])))
@@ -100,13 +102,16 @@
         {/each}
       </ul>
       <p class="summary">
-        {#if toNext}{toNext} to {nextName || 'the next sprint'} with their status kept{/if}{#if toNext && toBacklog}, {/if}{#if toBacklog}{toBacklog} back to the backlog{/if}.
+        {#if toNext}{toNext} to {nextName || 'the next sprint'} with their status kept{/if}{#if toNext && toBacklog},
+        {/if}{#if toBacklog}{toBacklog} back to the backlog{/if}.
       </p>
     {/if}
 
     <div class="modal-actions">
       <button type="button" class="btn" onclick={() => dialog.close()}>Cancel</button>
-      <button class="btn primary" disabled={startNext && !nextName.trim()}>{startNext ? `Close and start ${nextName || 'next sprint'}` : 'Close sprint'}</button>
+      <button class="btn primary" disabled={startNext && !nextName.trim()}>
+        {startNext ? `Close and start ${nextName || 'next sprint'}` : 'Close sprint'}
+      </button>
     </div>
   </form>
 </dialog>

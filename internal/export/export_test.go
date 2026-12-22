@@ -20,14 +20,34 @@ func ptr[T any](v T) *T { return &v }
 
 // snapshot is a fixed board, so the output is byte-for-byte stable.
 func snapshot() *service.Snapshot {
-	sp := &store.Sprint{ID: 2, Name: "Sprint 2", Goal: "Wire the UI to the backend", StartsOn: ptr("2026-12-01"), EndsOn: ptr("2026-12-14"), Status: "active"}
+	sp := &store.Sprint{
+		ID:       2,
+		Name:     "Sprint 2",
+		Goal:     "Wire the UI to the backend",
+		StartsOn: ptr("2026-12-01"),
+		EndsOn:   ptr("2026-12-14"),
+		Status:   "active",
+	}
 	img := store.Attachment{ID: 7, Name: "form.png", Mime: "image/png", Width: 4, Height: 4}
 	return &service.Snapshot{
-		Board:   &store.Board{Slug: "nakaban", Name: "nakaban", Key: "AK", Description: "Kanban for agents | humans"},
+		Board: &store.Board{
+			Slug:        "nakaban",
+			Name:        "nakaban",
+			Key:         "AK",
+			Description: "Kanban for agents | humans",
+		},
 		Sprints: []*store.Sprint{{ID: 1, Name: "Sprint 1", Status: "closed"}, sp},
 		Cards: []*store.Card{
-			{Ref: "AK-1", Title: "Idea: dark mode", Status: "backlog", CreatedBy: "agent", CreatedAt: "2026-12-01T10:00:00Z",
-				Questions: []*store.Thread{{Author: "agent", Body: "Follow the system theme?", Replies: []*store.Reply{{Author: "user", Body: "Yes, with a toggle."}}}}},
+			{
+				Ref: "AK-1", Title: "Idea: dark mode", Status: "backlog", CreatedBy: "agent", CreatedAt: "2026-12-01T10:00:00Z",
+				Comments: []*store.Thread{
+					{
+						Author:  "agent",
+						Body:    "Follow the system theme?",
+						Replies: []*store.Reply{{Author: "user", Body: "Yes, with a toggle."}},
+					},
+				},
+			},
 			{
 				Ref: "AK-2", Title: `Login page "v2"`, Status: "in-progress", SprintID: ptr(int64(2)), CreatedBy: "user",
 				Description: "Build the form.\n\n![form.png](/files/7)", ReviewState: "changes_requested", ReviewRound: 1,
@@ -35,15 +55,39 @@ func snapshot() *service.Snapshot {
 				Checklist: []store.ChecklistItem{{Text: "Form", Done: true}, {Text: "Validation"}},
 				Files:     []store.Attachment{img},
 				Timeline: []*store.TimelineEntry{
-					{Type: "submission", Author: "agent", Round: 1, At: "2026-12-04T10:00:00Z", Body: "Form done."},
-					{Type: "review", Author: "user", Verdict: "comment", Round: 1, At: "2026-12-04T12:00:00Z", Threads: []*store.Thread{
-						{Body: "Button is\nmisaligned", Replies: []*store.Reply{{Author: "agent", Body: "Fixed."}}},
-						{Body: "Typo", ResolvedAt: ptr("2026-12-05T08:00:00Z")},
-					}},
+					{
+						Type:   "submission",
+						Author: "agent",
+						Round:  1,
+						At:     "2026-12-04T10:00:00Z",
+						Body:   "Form done.",
+					},
+					{
+						Type:    "review",
+						Author:  "user",
+						Verdict: "comment",
+						Round:   1,
+						At:      "2026-12-04T12:00:00Z",
+						Threads: []*store.Thread{
+							{
+								Body:    "Button is\nmisaligned",
+								Replies: []*store.Reply{{Author: "agent", Body: "Fixed."}},
+							},
+							{Body: "Typo", ResolvedAt: ptr("2026-12-05T08:00:00Z")},
+						},
+					},
 					{Type: "taken-back", Author: "agent", Round: 1, At: "2026-12-04T13:00:00Z"},
 				},
 			},
-			{Ref: "AK-3", Title: "SQLite store", Status: "finished", SprintID: ptr(int64(1)), CreatedBy: "user", CreatedAt: "2026-11-20T10:00:00Z", FinishedAt: ptr("2026-11-25T10:00:00Z")},
+			{
+				Ref:        "AK-3",
+				Title:      "SQLite store",
+				Status:     "finished",
+				SprintID:   ptr(int64(1)),
+				CreatedBy:  "user",
+				CreatedAt:  "2026-11-20T10:00:00Z",
+				FinishedAt: ptr("2026-11-25T10:00:00Z"),
+			},
 		},
 	}
 }
@@ -63,7 +107,11 @@ func TestGolden(t *testing.T) {
 		t.Fatal(err, "(run go test ./internal/export -update)")
 	}
 	if got.String() != string(want) {
-		t.Errorf("export differs from %s; run with -update if the change is intended\n%s", golden, got.String())
+		t.Errorf(
+			"export differs from %s; run with -update if the change is intended\n%s",
+			golden,
+			got.String(),
+		)
 	}
 }
 
@@ -85,7 +133,8 @@ func TestOptions(t *testing.T) {
 		t.Fatalf("asset missing: %s", paths(files))
 	}
 	for _, f := range files {
-		if strings.HasSuffix(f.Path, "AK-2-login-page-v2.md") && !strings.Contains(f.Content, "![form.png](../assets/7.png)") {
+		if strings.HasSuffix(f.Path, "AK-2-login-page-v2.md") &&
+			!strings.Contains(f.Content, "![form.png](../assets/7.png)") {
 			t.Fatalf("image not linked to the asset:\n%s", f.Content)
 		}
 	}
@@ -113,7 +162,9 @@ func TestOptions(t *testing.T) {
 	if _, err := os.Stat(stale); !os.IsNotExist(err) {
 		t.Fatal("stale card file survived")
 	}
-	if b, _ := os.ReadFile(filepath.Join(dir, ".nakaban", "nakaban", "assets", "7.png")); string(b) != "PNG" {
+	if b, _ := os.ReadFile(filepath.Join(dir, ".nakaban", "nakaban", "assets", "7.png")); string(
+		b,
+	) != "PNG" {
 		t.Fatal("asset not written")
 	}
 }
